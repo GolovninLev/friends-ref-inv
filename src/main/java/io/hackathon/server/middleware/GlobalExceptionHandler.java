@@ -1,0 +1,77 @@
+package io.hackathon.server.middleware;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import io.hackathon.common.exception.DatabaseException;
+import io.hackathon.common.exception.HttpException;
+import io.hackathon.server.HttpResponse;
+
+import java.io.IOException;
+
+public class GlobalExceptionHandler implements HttpHandler {
+
+    private final HttpHandler delegate;
+
+    public GlobalExceptionHandler(HttpHandler delegate) {
+        this.delegate = delegate;
+    }
+
+    @Override
+    public void handle(HttpExchange exchange) throws IOException {
+        try {
+            delegate.handle(exchange);
+        } catch (HttpException exception) {
+            sendError(
+                    exchange,
+                    exception.getStatusCode(),
+                    exception.getErrorCode(),
+                    exception.getMessage()
+            );
+        } catch (DatabaseException exception) {
+            System.err.println("Database error: " + exception.getMessage());
+
+            sendError(
+                    exchange,
+                    500,
+                    "INTERNAL_SERVER_ERROR",
+                    "An internal server error occurred"
+            );
+        } catch (Exception exception) {
+            System.err.println("Request processing error:");
+            exception.printStackTrace();
+
+            sendError(
+                    exchange,
+                    500,
+                    "INTERNAL_SERVER_ERROR",
+                    "An internal server error occurred"
+            );
+        } finally {
+            exchange.close();
+        }
+    }
+
+    private void sendError(
+            HttpExchange exchange,
+            int statusCode,
+            String errorCode,
+            String message
+    ) throws IOException {
+        if (exchange.getResponseCode() != -1) {
+            return;
+        }
+
+        ErrorResponse response = new ErrorResponse(
+                new ErrorDetails(errorCode, message)
+        );
+
+        HttpResponse.sendJson(exchange, statusCode, response);
+    }
+
+    private record ErrorResponse(ErrorDetails error) {}
+
+    private record ErrorDetails(
+            String code,
+            String message
+    ) {}
+}
