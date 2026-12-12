@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:17
+
+    container_name: friends-fef-inv-database
+
+    environment:
+      POSTGRES_DB: referral
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: friends-fef-inv-backend
+
+    environment:
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8080
+
+      DB_URL: jdbc:postgresql://db:5432/referral
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-password}
+      DB_POOL_SIZE: 10
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
