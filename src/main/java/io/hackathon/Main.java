@@ -3,8 +3,11 @@ package io.hackathon;
 import com.sun.net.httpserver.HttpServer;
 import com.zaxxer.hikari.HikariDataSource;
 import io.hackathon.config.AppConfig;
+import io.hackathon.controller.UserController;
 import io.hackathon.database.DataSourceFactory;
 import io.hackathon.database.DatabaseMigrator;
+import io.hackathon.database.TransactionManager;
+import io.hackathon.repository.JdbcUserRepository;
 import io.hackathon.server.HttpResponse;
 import io.hackathon.server.HttpServerFactory;
 import io.hackathon.server.Router;
@@ -35,6 +38,7 @@ public class Main {
 
             // 6. Регистрируем маршруты
             registerRoutes(router);
+            new UserController(new TransactionManager(dataSource), new JdbcUserRepository()).registerRoutes(router);
 
             // 7. Создаём HTTP-сервер
             HttpServer server = HttpServerFactory.create(
