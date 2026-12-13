@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpHandler;
 import io.hackathon.common.exception.DatabaseException;
 import io.hackathon.common.exception.HttpException;
 import io.hackathon.server.HttpResponse;
+import io.hackathon.service.exception.FriendRequestException;
 
 import java.io.IOException;
 
@@ -27,6 +28,15 @@ public class GlobalExceptionHandler implements HttpHandler {
                     exception.getErrorCode(),
                     exception.getMessage()
             );
+        } catch (FriendRequestException exception) {
+            int statusCode = switch (exception.getReason()) {
+                case CURRENT_USER_NOT_FOUND -> 401;
+                case INVALID_RECIPIENT_ID, SELF_REQUEST, INVALID_REQUEST_ID -> 400;
+                case NOT_REQUEST_RECIPIENT -> 403;
+                case RECIPIENT_NOT_FOUND, REQUEST_NOT_FOUND -> 404;
+                case ALREADY_FRIENDS, REVERSE_REQUEST_EXISTS, DECISION_CONFLICT -> 409;
+            };
+            sendError(exchange, statusCode, exception.getReason().name(), exception.getMessage());
         } catch (DatabaseException exception) {
             System.err.println("Database error: " + exception.getMessage());
 
