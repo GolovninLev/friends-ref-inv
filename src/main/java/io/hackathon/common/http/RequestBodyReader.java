@@ -1,6 +1,7 @@
 package io.hackathon.common.http;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.sun.net.httpserver.HttpExchange;
 import io.hackathon.common.exception.HttpException;
 import io.hackathon.server.JsonMapper;
@@ -53,7 +54,9 @@ public final class RequestBodyReader {
                 );
             }
 
-            T result = JsonMapper.getInstance().readValue(body, type);
+            T result = JsonMapper.getInstance().readerFor(type)
+                    .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                    .readValue(body);
 
             if (result == null) {
                 throw HttpException.badRequest(
