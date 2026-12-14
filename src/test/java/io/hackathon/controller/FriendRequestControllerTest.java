@@ -8,6 +8,7 @@ import io.hackathon.database.TransactionManager;
 import io.hackathon.model.FriendRequest;
 import io.hackathon.model.FriendRequestStatus;
 import io.hackathon.repository.JdbcFriendRequestRepository;
+import io.hackathon.repository.JdbcFriendshipRepository;
 import io.hackathon.server.HttpServerFactory;
 import io.hackathon.server.JsonMapper;
 import io.hackathon.server.Router;
@@ -56,9 +57,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * HTTP -> Router -> Controller -> Service -> JDBC -> PostgreSQL.
  * Требуется локальная БД: docker compose up -d db. Настройки TEST_DB_* — как
- * в остальных интеграционных тестах. Используется настоящая миграция V100.
+ * в остальных интеграционных тестах. Используются настоящие миграции
+ * (V001, V100, V200) и настоящий JdbcFriendshipRepository.
  * Схема со случайным именем принадлежит только этому классу и удаляется после
- * проверок. Модули пользователей и дружбы представлены тестовыми адаптерами.
+ * проверок. Модуль пользователей представлен тестовым адаптером.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -95,34 +97,22 @@ class FriendRequestControllerTest {
         inspection.setSchema(schemaName);
         dataSource.setCurrentSchema(schemaName);
         DatabaseMigrator.migrate(dataSource);
+        // Внешние ключи friendships -> users требуют строк в таблице пользователей.
         try (Statement statement = inspection.createStatement()) {
-            statement.execute("""
-                CREATE TABLE friendships (
-                    first_user_id BIGINT NOT NULL,
-                    second_user_id BIGINT NOT NULL,
-                    PRIMARY KEY (first_user_id, second_user_id),
-                    CHECK (first_user_id < second_user_id)
-                )
-                """);
+            statement.execute(
+                "INSERT INTO users (id) OVERRIDING SYSTEM VALUE VALUES (1000), (2000), (3000)");
         }
 
+        JdbcFriendshipRepository friendships = new JdbcFriendshipRepository();
         FriendshipGateway gateway = new FriendshipGateway() {
             @Override
             public boolean existsBetween(Connection connection, Long first, Long second) throws SQLException {
-                try (PreparedStatement statement = connection.prepareStatement(
-                    "SELECT 1 FROM friendships WHERE first_user_id = ? AND second_user_id = ?"
-                )) {
-                    statement.setLong(1, Math.min(first, second));
-                    statement.setLong(2, Math.max(first, second));
-                    try (ResultSet result = statement.executeQuery()) {
-                        return result.next();
-                    }
-                }
+                return friendships.existsBetween(connection, first, second);
             }
 
             @Override
             public void create(Connection connection, Long first, Long second) throws SQLException {
-                insertFriendship(connection, first, second);
+                friendships.create(connection, first, second);
                 if (failAfterFriendshipInsert) {
                     throw new SQLException("internal-sensitive-detail: test SQL failure");
                 }
@@ -523,7 +513,7 @@ class FriendRequestControllerTest {
 
     private void insertFriendship(Connection connection, long first, long second) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
-            "INSERT INTO friendships (first_user_id, second_user_id) VALUES (?, ?)"
+            "INSERT INTO friendships (user_id_low, user_id_high) VALUES (?, ?)"
         )) {
             statement.setLong(1, Math.min(first, second));
             statement.setLong(2, Math.max(first, second));
@@ -543,10 +533,10 @@ class FriendRequestControllerTest {
             }
         }
         try (Statement statement = inspection.createStatement(); ResultSet result = statement.executeQuery(
-            "SELECT first_user_id, second_user_id FROM friendships ORDER BY first_user_id, second_user_id"
+            "SELECT user_id_low, user_id_high FROM friendships ORDER BY user_id_low, user_id_high"
         )) {
             while (result.next()) {
-                friendships.add(new Friendship(result.getLong("first_user_id"), result.getLong("second_user_id")));
+                friendships.add(new Friendship(result.getLong("user_id_low"), result.getLong("user_id_high")));
             }
         }
         return new DatabaseState(requests, friendships);

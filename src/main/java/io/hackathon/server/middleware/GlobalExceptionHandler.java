@@ -6,6 +6,7 @@ import io.hackathon.common.exception.DatabaseException;
 import io.hackathon.common.exception.HttpException;
 import io.hackathon.server.HttpResponse;
 import io.hackathon.service.exception.FriendRequestException;
+import io.hackathon.service.exception.FriendshipException;
 
 import java.io.IOException;
 
@@ -35,6 +36,13 @@ public class GlobalExceptionHandler implements HttpHandler {
                 case NOT_REQUEST_RECIPIENT -> 403;
                 case RECIPIENT_NOT_FOUND, REQUEST_NOT_FOUND -> 404;
                 case ALREADY_FRIENDS, REVERSE_REQUEST_EXISTS, DECISION_CONFLICT -> 409;
+            };
+            sendError(exchange, statusCode, exception.getReason().name(), exception.getMessage());
+        } catch (FriendshipException exception) {
+            int statusCode = switch (exception.getReason()) {
+                case CURRENT_USER_NOT_FOUND -> 401;
+                case INVALID_FRIEND_ID, SELF_REMOVAL -> 400;
+                case FRIEND_NOT_FOUND -> 404;
             };
             sendError(exchange, statusCode, exception.getReason().name(), exception.getMessage());
         } catch (DatabaseException exception) {
