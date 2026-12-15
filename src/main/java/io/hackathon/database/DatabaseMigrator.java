@@ -15,6 +15,8 @@ public final class DatabaseMigrator {
                 .dataSource(dataSource)
                 .locations(MIGRATIONS_LOCATION)
                 .validateMigrationNaming(true)
+                // Командные диапазоны допускают появление V101 после уже применённой V200.
+                .outOfOrder(true)
                 .load();
 
         flyway.migrate();

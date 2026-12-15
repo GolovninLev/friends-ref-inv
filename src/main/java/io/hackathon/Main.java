@@ -3,16 +3,19 @@ package io.hackathon;
 import com.sun.net.httpserver.HttpServer;
 import com.zaxxer.hikari.HikariDataSource;
 import io.hackathon.config.AppConfig;
+import io.hackathon.controller.FriendRequestController;
 import io.hackathon.controller.FriendshipController;
 import io.hackathon.controller.UserController;
 import io.hackathon.database.DataSourceFactory;
 import io.hackathon.database.DatabaseMigrator;
 import io.hackathon.database.TransactionManager;
+import io.hackathon.repository.JdbcFriendRequestRepository;
 import io.hackathon.repository.JdbcFriendshipRepository;
 import io.hackathon.repository.JdbcUserRepository;
 import io.hackathon.server.HttpResponse;
 import io.hackathon.server.HttpServerFactory;
 import io.hackathon.server.Router;
+import io.hackathon.service.FriendRequestService;
 import io.hackathon.service.FriendshipService;
 
 import java.io.IOException;
@@ -47,7 +50,12 @@ public class Main {
                     new JdbcFriendshipRepository(),
                     new JdbcUserRepository()))
                 .registerRoutes(router);
-
+            new FriendRequestController(new FriendRequestService(
+                    new TransactionManager(dataSource),
+                    new JdbcFriendRequestRepository(),
+                    new JdbcUserRepository(),
+                    new JdbcFriendshipRepository()))
+                .registerRoutes(router);
 
             // 7. Создаём HTTP-сервер
             HttpServer server = HttpServerFactory.create(

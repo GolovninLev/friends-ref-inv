@@ -58,7 +58,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * HTTP -> Router -> Controller -> Service -> JDBC -> PostgreSQL.
  * Требуется локальная БД: docker compose up -d db. Настройки TEST_DB_* — как
  * в остальных интеграционных тестах. Используются настоящие миграции
- * (V001, V100, V200) и настоящий JdbcFriendshipRepository.
+ * (V001, V100, V101, V200) и настоящий JdbcFriendshipRepository.
  * Схема со случайным именем принадлежит только этому классу и удаляется после
  * проверок. Модуль пользователей представлен тестовым адаптером.
  */
@@ -97,7 +97,7 @@ class FriendRequestControllerTest {
         inspection.setSchema(schemaName);
         dataSource.setCurrentSchema(schemaName);
         DatabaseMigrator.migrate(dataSource);
-        // Внешние ключи friendships -> users требуют строк в таблице пользователей.
+        // Внешние ключи заявок и дружбы требуют строк в таблице пользователей.
         try (Statement statement = inspection.createStatement()) {
             statement.execute(
                 "INSERT INTO users (id) OVERRIDING SYSTEM VALUE VALUES (1000), (2000), (3000)");
