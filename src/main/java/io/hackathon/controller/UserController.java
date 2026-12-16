@@ -41,7 +41,7 @@ public final class UserController {
         router.addRoute("GET", "/users/me/invitees", (exchange, match) -> {
             long id = CurrentUserIdProvider.requireCurrentUserId(exchange);
             var invitees = transactions.execute(connection -> users.invitees(connection, id));
-            HttpResponse.sendOk(exchange, invitees);
+            HttpResponse.sendOk(exchange, Map.of("invitees", invitees, "totalCount", invitees.size()));
         });
     }
 

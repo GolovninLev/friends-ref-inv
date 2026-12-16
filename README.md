@@ -81,7 +81,7 @@ curl http://localhost:8080/health
 | `GET /health` | — | — | `200`, `{"status":"ok"}` | Проверка доступности сервера |
 | `POST /users` | — | `{"login":"alice"}` или `{"login":"bob","referralCode":"<UUID>"}` | `201`, объект с `id` и `referralCode` | Регистрация пользователя; код необязателен |
 | `GET /users/me/referral-code` | `X-User-Id` | — | `200`, `{"referralCode":"<UUID>"}` | Получить свой код приглашения |
-| `GET /users/me/invitees` | `X-User-Id` | — | `200`, массив объектов `{"id":...,"login":"..."}` | Список прямых приглашённых (ID, логин и количество элементов) |
+| `GET /users/me/invitees` | `X-User-Id` | — | `200`, `{"invitees":[{"id":...,"login":"..."}],"totalCount":1}` | Список прямых приглашённых и их общее количество |
 | `POST /friend-requests` | `X-User-Id` | `{"recipientId":123}` | `200`, объект заявки | Создать заявку или вернуть уже существующую исходящую `pending` |
 | `GET /friend-requests/incoming` | `X-User-Id` | — | `200`, массив заявок | Получить входящие заявки со статусом `pending` |
 | `POST /friend-requests/{requestId}/accept` | `X-User-Id` | — | `200`, объект заявки со статусом `accepted` | Принять входящую заявку; создаёт дружбу |

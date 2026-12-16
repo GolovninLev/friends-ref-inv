@@ -177,7 +177,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('B виден среди приглашённых', () => pm.response.to.have.status(200));",
-                  "const ids = pm.response.json().map(u => String(u.id));",
+                  "const response = pm.response.json();",
+                  "const ids = response.invitees.map(u => String(u.id));",
+                  "pm.expect(response.totalCount).to.eql(response.invitees.length);",
                   "pm.expect(ids).to.include(pm.collectionVariables.get('userB'));"
                 ]
               }
@@ -672,7 +674,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('B всё ещё приглашён пользователем A', () => pm.response.to.have.status(200));",
-                  "pm.expect(pm.response.json().map(u => String(u.id))).to.include(pm.collectionVariables.get('userB'));"
+                  "const response = pm.response.json();",
+                  "pm.expect(response.invitees.map(u => String(u.id))).to.include(pm.collectionVariables.get('userB'));",
+                  "pm.expect(response.totalCount).to.eql(response.invitees.length);"
                 ]
               }
             }
