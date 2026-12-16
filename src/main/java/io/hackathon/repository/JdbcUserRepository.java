@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.UUID;
 
 public final class JdbcUserRepository implements UserLookup {
-    public record RegisteredUser(long id, UUID referralCode) {}
-    public record Invitee(long id) {}
+    public record RegisteredUser(long id, String login, UUID referralCode, Long inviterId) {}
+    public record Invitee(long id, String login) {}
 
     @Override
     public boolean existsById(Connection connection, Long userId) throws SQLException {
@@ -27,15 +27,22 @@ public final class JdbcUserRepository implements UserLookup {
         }
     }
 
-    public RegisteredUser register(Connection connection, UUID invitation) throws SQLException {
+    public RegisteredUser register(Connection connection, String login, UUID invitation) throws SQLException {
         Long inviterId = invitation == null ? null : findInviter(connection, invitation);
         try (var insert = connection.prepareStatement(
-                "INSERT INTO users (invited_by) VALUES (?) RETURNING id, referral_code")) {
-            insert.setObject(1, inviterId, Types.BIGINT);
+                "INSERT INTO users (login, invited_by) VALUES (?, ?) RETURNING id, login, referral_code, invited_by")) {
+            insert.setString(1, login);
+            insert.setObject(2, inviterId, Types.BIGINT);
             try (var rows = insert.executeQuery()) {
                 rows.next();
-                return new RegisteredUser(rows.getLong("id"), rows.getObject("referral_code", UUID.class));
+                long inviter = rows.getLong("invited_by");
+                return new RegisteredUser(rows.getLong("id"), rows.getString("login"), rows.getObject("referral_code", UUID.class), rows.wasNull() ? null : inviter);
             }
+        } catch (SQLException exception) {
+            if ("23505".equals(exception.getSQLState())) {
+                throw HttpException.conflict("LOGIN_ALREADY_EXISTS", "Login is already registered");
+            }
+            throw exception;
         }
     }
 
@@ -67,12 +74,12 @@ public final class JdbcUserRepository implements UserLookup {
         if (!existsById(connection, userId)) {
             throw unknownUser();
         }
-        try (var query = connection.prepareStatement("SELECT id FROM users WHERE invited_by = ? ORDER BY id")) {
+        try (var query = connection.prepareStatement("SELECT id, login FROM users WHERE invited_by = ? ORDER BY id")) {
             query.setLong(1, userId);
             try (var rows = query.executeQuery()) {
                 var users = new ArrayList<Invitee>();
                 while (rows.next()) {
-                    users.add(new Invitee(rows.getLong("id")));
+                    users.add(new Invitee(rows.getLong("id"), rows.getString("login")));
                 }
                 return users;
             }

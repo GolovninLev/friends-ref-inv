@@ -40,6 +40,13 @@ public class FriendshipService {
         });
     }
 
+    public List<FriendshipRepository.Friend> getFriendDetails(long currentUserId) {
+        return transactionManager.execute(connection -> {
+            requireCurrentUser(connection, currentUserId);
+            return friendshipRepository.findFriends(connection, currentUserId);
+        });
+    }
+
     /**
      * Удаляет дружбу для обоих участников. Идемпотентно:
      * повторное удаление завершается успешно.

@@ -1,0 +1,6256 @@
+{
+  "collection": {
+    "_": {
+      "postman_id": "ed69b294-ef27-445f-844d-6f50950b44b1",
+      "exporter_id": "33854322"
+    },
+    "item": [
+      {
+        "id": "10ed43a9-ebde-485f-b844-29d2ca779aed",
+        "name": "Демонстрация: регистрация → заявка → дружба",
+        "description": {
+          "content": "Запускайте по порядку. Новые ID и код приглашения сохраняются в переменных коллекции.",
+          "type": "text/plain"
+        },
+        "item": [
+          {
+            "id": "52c71771-85a1-4602-af90-58f2fd1d31a9",
+            "name": "health check",
+            "request": {
+              "url": {
+                "path": [
+                  "health"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "11b93040-4e25-4b0b-a4e4-98696700a6e1",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('Сервис доступен', () => pm.response.to.have.status(200));",
+                    "pm.test('Health status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+                  ],
+                  "_lastExecutionId": "3a7f31b9-8b85-43f7-9d2a-86b79d4093f3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "7fcd90cd-5de9-497d-9faa-29bde6483d7a",
+            "name": "Зарегестрировать пригласителя A",
+            "request": {
+              "url": {
+                "path": [
+                  "users"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\"login\":\"demo-a-{{$timestamp}}\"}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "b0820693-8b14-4765-9cbf-b60899187415",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('Создан пользователь', () => pm.response.to.have.status(201));",
+                    "const u = pm.response.json();",
+                    "pm.expect(u.id).to.be.a('number');",
+                    "pm.expect(u.referralCode).to.be.a('string');",
+                    "pm.collectionVariables.set('userA', String(u.id));",
+                    "pm.collectionVariables.set('referralCodeA', u.referralCode);",
+                    "pm.collectionVariables.set('loginA', u.login);"
+                  ],
+                  "_lastExecutionId": "0ba8054e-4bc9-4632-b054-c1ca4635947f"
+                }
+              }
+            ]
+          },
+          {
+            "id": "42e76017-e438-436d-87f3-e26f20f2720a",
+            "name": "Получить код приглашения A",
+            "request": {
+              "url": {
+                "path": [
+                  "users",
+                  "me",
+                  "referral-code"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userA}}"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "afac9d5b-d9de-46e2-af94-34c109cc7d4c",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('Код доступен', () => pm.response.to.have.status(200));",
+                    "pm.expect(pm.response.json().referralCode).to.eql(pm.collectionVariables.get('referralCodeA'));"
+                  ],
+                  "_lastExecutionId": "63fd1c14-b01f-4b06-8ebd-a5abe4dda2aa"
+                }
+              }
+            ]
+          },
+          {
+            "id": "946c26c7-58f7-4c9a-9645-e47547b239a9",
+            "name": "Зарегестрировать приглашенного B",
+            "request": {
+              "url": {
+                "path": [
+                  "users"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\"login\":\"demo-b-{{$timestamp}}\",\"referralCode\":\"{{referralCodeA}}\"}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "56d81fde-9222-42fd-87b5-04d4bfd425d9",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('Создан приглашённый', () => pm.response.to.have.status(201));",
+                    "const u = pm.response.json();",
+                    "pm.expect(u.id).to.be.a('number');",
+                    "pm.collectionVariables.set('userB', String(u.id));"
+                  ],
+                  "_lastExecutionId": "6c01b2e2-06ce-43f6-9841-459c1b721ff7"
+                }
+              }
+            ]
+          },
+          {
+            "id": "9aae368a-90fa-4007-a8b6-05d4f2596eba",
+            "name": "Отобразить список приглашённых A",
+            "request": {
+              "url": {
+                "path": [
+                  "users",
+                  "me",
+                  "invitees"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userA}}"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "29a9eead-12da-49ab-a78a-e29f6ed1dc29",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('B виден среди приглашённых', () => pm.response.to.have.status(200));",
+                    "const ids = pm.response.json().map(u => String(u.id));",
+                    "pm.expect(ids).to.include(pm.collectionVariables.get('userB'));"
+                  ],
+                  "_lastExecutionId": "cc55c2e5-3ac8-45be-9c92-5df502977cad"
+                }
+              }
+            ]
+          },
+          {
+            "id": "d78c16eb-5b1b-4dc1-b2cb-1ead0aa21f91",
+            "name": "Отправить заявку в друзья A -> B",
+            "request": {
+              "url": {
+                "path": [
+                  "friend-requests"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userA}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\"recipientId\":{{userB}}}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "7b4807e9-e83c-4ad7-bac2-fcd0cbb2f0af",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('Заявка создана', () => pm.response.to.have.status(200));",
+                    "const r = pm.response.json();",
+                    "pm.expect(r.status).to.eql('pending');",
+                    "pm.expect(String(r.senderId)).to.eql(pm.collectionVariables.get('userA'));",
+                    "pm.expect(String(r.recipientId)).to.eql(pm.collectionVariables.get('userB'));",
+                    "pm.collectionVariables.set('requestId', String(r.id));"
+                  ],
+                  "_lastExecutionId": "72021e99-b8f1-46b6-9707-61783c6c0802"
+                }
+              }
+            ]
+          },
+          {
+            "id": "42fd2445-f95b-4d59-bed2-513286b86b17",
+            "name": "Повторная отправка возвращает ту же заявку",
+            "request": {
+              "url": {
+                "path": [
+                  "friend-requests"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userA}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\"recipientId\":{{userB}}}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "9fc986f9-1a29-4a14-89c9-3bfef955ff87",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                    "pm.expect(String(pm.response.json().id)).to.eql(pm.collectionVariables.get('requestId'));"
+                  ],
+                  "_lastExecutionId": "05be92fe-c671-4112-b6df-5b08da8ab9f3"
+                }
+              }
+            ]
+          },
+          {
+            "id": "de35ee61-e490-4aa2-a5fb-2d021c03a591",
+            "name": "Встречная заявка отклоняется",
+            "request": {
+              "url": {
+                "path": [
+                  "friend-requests"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userB}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\"recipientId\":{{userA}}}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "01c3f55a-d49b-4a35-883f-988ba8a3eab4",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+                    "pm.expect(pm.response.json().error.code).to.eql('REVERSE_REQUEST_EXISTS');"
+                  ],
+                  "_lastExecutionId": "73324a6c-0969-480b-8c88-37cfb94b76ce"
+                }
+              }
+            ]
+          },
+          {
+            "id": "50aa7d4d-0c31-4305-8250-89befe011107",
+            "name": "Отправитель не может принять свою заявку",
+            "request": {
+              "url": {
+                "path": [
+                  "friend-requests",
+                  "{{requestId}}",
+                  "accept"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userA}}"
+                }
+              ],
+              "method": "POST"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "36343f9d-e8aa-45ac-874e-be542d9e4440",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                    "pm.expect(pm.response.json().error.code).to.eql('NOT_REQUEST_RECIPIENT');"
+                  ],
+                  "_lastExecutionId": "49b664e3-793a-4d22-8d7a-615ebf62ecfd"
+                }
+              }
+            ]
+          },
+          {
+            "id": "5b07d159-406f-448e-ba37-a1a8c8da6360",
+            "name": "Проверить входящие заявки у B",
+            "request": {
+              "url": {
+                "path": [
+                  "friend-requests",
+                  "incoming"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userB}}"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "b5c76a40-f0c2-4ba1-8051-86d65706a367",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('Заявка видна получателю', () => pm.response.to.have.status(200));",
+                    "const ids = pm.response.json().map(r => String(r.id));",
+                    "pm.expect(ids).to.include(pm.collectionVariables.get('requestId'));"
+                  ],
+                  "_lastExecutionId": "ddc914f8-5805-47ee-93b7-44a747836c45"
+                }
+              }
+            ]
+          },
+          {
+            "id": "c6328b18-13a1-4baa-8ae6-9ca64c00ae85",
+            "name": "Принять заявку от имени B",
+            "request": {
+              "url": {
+                "path": [
+                  "friend-requests",
+                  "{{requestId}}",
+                  "accept"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userB}}"
+                }
+              ],
+              "method": "POST"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "bca6297e-2104-4ede-b710-88f4355eb860",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('Заявка принята', () => pm.response.to.have.status(200));",
+                    "pm.expect(pm.response.json().status).to.eql('accepted');"
+                  ],
+                  "_lastExecutionId": "79e82a05-5027-4c47-8e93-94d9c9451d96"
+                }
+              }
+            ]
+          },
+          {
+            "id": "6e777187-c216-42d3-ae29-48cca9fb5ed9",
+            "name": "Отобразить список друзей A",
+            "request": {
+              "url": {
+                "path": [
+                  "friends"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userA}}"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "2729c424-fa5b-4130-9ffc-c9268c0cbb94",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('Дружба отображается у A', () => pm.response.to.have.status(200));",
+                    "const friend = pm.response.json().find(f => String(f.id) === pm.collectionVariables.get('userB'));\n                  pm.expect(friend).to.exist;\n                  pm.expect(friend.login).to.match(/^demo-b-/);"
+                  ],
+                  "_lastExecutionId": "2df59667-f802-4694-9f81-267d9e92a927"
+                }
+              }
+            ]
+          },
+          {
+            "id": "b2abe378-ccca-43a8-86c6-5e76300853c7",
+            "name": "Отобразить список друзей B",
+            "request": {
+              "url": {
+                "path": [
+                  "friends"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userB}}"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "bde3f077-a5be-40b5-9b30-1fecb6601cdc",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('Дружба отображается у B', () => pm.response.to.have.status(200));",
+                    "const friend = pm.response.json().find(f => String(f.id) === pm.collectionVariables.get('userA'));\n                  pm.expect(friend).to.exist;\n                  pm.expect(friend.login).to.match(/^demo-a-/);"
+                  ],
+                  "_lastExecutionId": "1d403950-62da-47ac-a206-7fa83a02266b"
+                }
+              }
+            ]
+          },
+          {
+            "id": "27ee146f-85d0-45bf-9de9-39bf643bfb0f",
+            "name": "Удалить дружбу A - B",
+            "request": {
+              "url": {
+                "path": [
+                  "friends",
+                  "{{userA}}"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userB}}"
+                }
+              ],
+              "method": "DELETE"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "7fe5bebe-7007-4d82-a5fc-47ada261421b",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('Дружба удалена', () => pm.response.to.have.status(204));"
+                  ],
+                  "_lastExecutionId": "26ff9a17-dd31-40d3-a3f1-8e72ded3df7f"
+                }
+              }
+            ]
+          },
+          {
+            "id": "ee7af4be-b4ec-4dd8-9412-9807bc4401b7",
+            "name": "Повторное удаление друга успешно",
+            "request": {
+              "url": {
+                "path": [
+                  "friends",
+                  "{{userA}}"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userB}}"
+                }
+              ],
+              "method": "DELETE"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "80bd6406-a72d-412c-95fc-8dd17724caf7",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('HTTP 204',()=>pm.response.to.have.status(204));"
+                  ],
+                  "_lastExecutionId": "01842a23-bf46-40cd-b077-6d4e7fc02e80"
+                }
+              }
+            ]
+          },
+          {
+            "id": "062ed59d-a4b9-4366-b91d-8f4de5824edc",
+            "name": "Повторное принятие не восстанавливает удалённую дружбу",
+            "request": {
+              "url": {
+                "path": [
+                  "friend-requests",
+                  "{{requestId}}",
+                  "accept"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userB}}"
+                }
+              ],
+              "method": "POST"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "af88a08d-c455-47b1-826e-ca4c2de9a3e6",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+                  ],
+                  "_lastExecutionId": "41322dac-66f8-4883-9058-75cae13b46b9"
+                }
+              }
+            ]
+          },
+          {
+            "id": "a1c835ec-1949-4601-81a9-dcbcda8b1d3e",
+            "name": "Отобразить список друзей B",
+            "request": {
+              "url": {
+                "path": [
+                  "friends"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userB}}"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "e413d77b-207f-449c-b9fb-cda9c893fa05",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('Список друзей пуст', () => pm.response.to.have.status(200));",
+                    "pm.expect(pm.response.json().map(f => String(f.id))).to.not.include(pm.collectionVariables.get('userA'));"
+                  ],
+                  "_lastExecutionId": "848b24e8-85ee-4587-9a2f-e7e6c008e030"
+                }
+              }
+            ]
+          },
+          {
+            "id": "d02e2ff1-857e-485e-bbf0-0301a85bcd42",
+            "name": "Отобразить сохранение реферальной связи",
+            "request": {
+              "url": {
+                "path": [
+                  "users",
+                  "me",
+                  "invitees"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userA}}"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "1020d292-9a31-4234-9276-edb01a608874",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('B всё ещё приглашён пользователем A', () => pm.response.to.have.status(200));",
+                    "pm.expect(pm.response.json().map(u => String(u.id))).to.include(pm.collectionVariables.get('userB'));"
+                  ],
+                  "_lastExecutionId": "f7809997-7ef8-4aa3-8b6d-2ef37a78b97a"
+                }
+              }
+            ]
+          }
+        ],
+        "event": []
+      },
+      {
+        "id": "a7090b80-0535-42a6-8dae-6677c5d9eabe",
+        "name": "Негативные проверки",
+        "description": {
+          "content": "Запускайте после основного сценария: используются userA, userB и requestId, сохранённые демонстрацией.",
+          "type": "text/plain"
+        },
+        "item": [
+          {
+            "id": "07fdaa0f-13d1-4b78-81ca-7d8f0c675cda",
+            "name": "401 — нет X-User-Id",
+            "request": {
+              "url": {
+                "path": [
+                  "friends"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "1ad78cbb-d8b8-49df-ba5b-25c7053fd012",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                    "pm.test('USER_ID_REQUIRED', () => pm.expect(pm.response.json().error.code).to.eql('USER_ID_REQUIRED'));"
+                  ],
+                  "_lastExecutionId": "ae1def8f-6e65-4eea-80d7-364caef2e779"
+                }
+              }
+            ]
+          },
+          {
+            "id": "40d484d2-410d-40b5-ad09-6b7f2a0617ce",
+            "name": "400 — заявка самому себе",
+            "request": {
+              "url": {
+                "path": [
+                  "friend-requests"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userA}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\"recipientId\":{{userA}}}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "1c49c290-753c-41f1-b594-6c7c4e54877c",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                    "pm.test('SELF_REQUEST', () => pm.expect(pm.response.json().error.code).to.eql('SELF_REQUEST'));"
+                  ],
+                  "_lastExecutionId": "bba08ed7-12af-4f09-bcc2-0f8c66e345b5"
+                }
+              }
+            ]
+          },
+          {
+            "id": "450e64cb-43a6-4a4c-a854-200deb99f128",
+            "name": "404 — неизвестный получатель",
+            "request": {
+              "url": {
+                "path": [
+                  "friend-requests"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userA}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\"recipientId\":9223372036854775807}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "9342101d-3e89-48d9-ae44-1b2ae9a5afc1",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                    "pm.test('RECIPIENT_NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('RECIPIENT_NOT_FOUND'));"
+                  ],
+                  "_lastExecutionId": "1c5a2119-ba9a-4f62-a9a3-c44412f3dafa"
+                }
+              }
+            ]
+          },
+          {
+            "id": "94fcbc91-8fc4-4d94-ac77-079ef77e7158",
+            "name": "409 — изменить принятое решение на отклонение",
+            "request": {
+              "url": {
+                "path": [
+                  "friend-requests",
+                  "{{requestId}}",
+                  "reject"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-User-Id",
+                  "value": "{{userB}}"
+                }
+              ],
+              "method": "POST"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "7639dc92-588e-43c0-bd48-a489e39deaf4",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                    "pm.test('DECISION_CONFLICT', () => pm.expect(pm.response.json().error.code).to.eql('DECISION_CONFLICT'));"
+                  ],
+                  "_lastExecutionId": "48c765ac-23e4-4ca7-8217-bc928d81af1c"
+                }
+              }
+            ]
+          },
+          {
+            "id": "9dc3e1d2-a069-4df2-a20f-6ffc395d9711",
+            "name": "409 — повторный логин",
+            "request": {
+              "url": {
+                "path": [
+                  "users"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\"login\":\"{{loginA}}\"}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "6b82267b-d842-4f0d-aec8-6e0b6dc46faf",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+                    "pm.expect(pm.response.json().error.code).to.eql('LOGIN_ALREADY_EXISTS');"
+                  ],
+                  "_lastExecutionId": "f08bfe25-c56b-435d-a4d0-5dc3786153b0"
+                }
+              }
+            ]
+          },
+          {
+            "id": "fee9a230-c707-4bb9-a1ed-be30614a6a3b",
+            "name": "400 — неизвестный реферальный код",
+            "request": {
+              "url": {
+                "path": [
+                  "users"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\"login\":\"bad-ref-{{$timestamp}}\",\"referralCode\":\"00000000-0000-0000-0000-000000000000\"}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "db74ee18-3100-48e2-9826-7a2e9a954edf",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                    "pm.expect(pm.response.json().error.code).to.eql('INVALID_REFERRAL_CODE');"
+                  ],
+                  "_lastExecutionId": "ca071dc3-55b2-44d6-aac9-aaffa619e92f"
+                }
+              }
+            ]
+          }
+        ],
+        "event": []
+      }
+    ],
+    "event": [],
+    "variable": [
+      {
+        "type": "any",
+        "value": "http://localhost:8080",
+        "key": "baseUrl"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "userA"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "userB"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "referralCodeA"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "requestId"
+      }
+    ],
+    "info": {
+      "_postman_id": "ed69b294-ef27-445f-844d-6f50950b44b1",
+      "name": "Friends Referral Inv — демонстрация API",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+      "description": {
+        "content": "Основной поток и негативные проверки. Сначала запускайте демонстрационную папку целиком, затем негативные проверки.",
+        "type": "text/plain"
+      }
+    }
+  },
+  "environment": {
+    "id": "b8cff6d6-1734-4bd4-b337-3d9f5bcff41a",
+    "values": []
+  },
+  "globals": {
+    "id": "e896479c-3962-472e-ad0d-355ecc86f2ee",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 24,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 24,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 24,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 24,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 24,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 29,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 24,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 16.416666666666668,
+      "responseMin": 3,
+      "responseMax": 106,
+      "responseSd": 22.00930989881832,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1797424597871,
+      "completed": 1797424600255
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 24,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "a35dabf2-a599-412d-af2c-dd9267e3365d",
+          "httpRequestId": "dde347c0-6497-46c0-ae39-33a21d4900c0"
+        },
+        "item": {
+          "id": "52c71771-85a1-4602-af90-58f2fd1d31a9",
+          "name": "health check",
+          "request": {
+            "url": {
+              "path": [
+                "health"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "11b93040-4e25-4b0b-a4e4-98696700a6e1",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Сервис доступен', () => pm.response.to.have.status(200));",
+                  "pm.test('Health status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+                ],
+                "_lastExecutionId": "3a7f31b9-8b85-43f7-9d2a-86b79d4093f3"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "health"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "a2a5a768-74d4-4706-8353-c4cac57410fd",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "f0fcd5d8-ce22-4284-9cf9-037766378781",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:38 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "15"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              111,
+              107,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 106,
+          "responseSize": 15
+        },
+        "id": "52c71771-85a1-4602-af90-58f2fd1d31a9",
+        "assertions": [
+          {
+            "assertion": "Сервис доступен",
+            "skipped": false
+          },
+          {
+            "assertion": "Health status ok",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "d4a069ac-dcbe-4858-a660-343752401752",
+          "length": 24,
+          "cycles": 1,
+          "position": 1,
+          "iteration": 0,
+          "httpRequestId": "52e786f0-db0e-420f-ae2e-f6478d6b5500"
+        },
+        "item": {
+          "id": "7fcd90cd-5de9-497d-9faa-29bde6483d7a",
+          "name": "Зарегестрировать пригласителя A",
+          "request": {
+            "url": {
+              "path": [
+                "users"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"login\":\"demo-a-{{$timestamp}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b0820693-8b14-4765-9cbf-b60899187415",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Создан пользователь', () => pm.response.to.have.status(201));",
+                  "const u = pm.response.json();",
+                  "pm.expect(u.id).to.be.a('number');",
+                  "pm.expect(u.referralCode).to.be.a('string');",
+                  "pm.collectionVariables.set('userA', String(u.id));",
+                  "pm.collectionVariables.set('referralCodeA', u.referralCode);",
+                  "pm.collectionVariables.set('loginA', u.login);"
+                ],
+                "_lastExecutionId": "0ba8054e-4bc9-4632-b054-c1ca4635947f"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "users"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "b92c19c6-7d70-4c4e-b95e-f83a78205438",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "29",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"login\":\"demo-a-1797424598\"}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "8cd994eb-0d49-4855-995a-743365cb1f7a",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:38 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "105"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              52,
+              44,
+              34,
+              108,
+              111,
+              103,
+              105,
+              110,
+              34,
+              58,
+              34,
+              100,
+              101,
+              109,
+              111,
+              45,
+              97,
+              45,
+              49,
+              55,
+              57,
+              55,
+              52,
+              50,
+              52,
+              53,
+              57,
+              56,
+              34,
+              44,
+              34,
+              114,
+              101,
+              102,
+              101,
+              114,
+              114,
+              97,
+              108,
+              67,
+              111,
+              100,
+              101,
+              34,
+              58,
+              34,
+              55,
+              51,
+              100,
+              101,
+              102,
+              99,
+              101,
+              48,
+              45,
+              100,
+              57,
+              56,
+              50,
+              45,
+              52,
+              51,
+              55,
+              98,
+              45,
+              56,
+              52,
+              98,
+              51,
+              45,
+              100,
+              52,
+              56,
+              98,
+              102,
+              97,
+              53,
+              48,
+              55,
+              54,
+              48,
+              100,
+              34,
+              44,
+              34,
+              105,
+              110,
+              118,
+              105,
+              116,
+              101,
+              114,
+              73,
+              100,
+              34,
+              58,
+              48,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 13,
+          "responseSize": 105
+        },
+        "id": "7fcd90cd-5de9-497d-9faa-29bde6483d7a",
+        "assertions": [
+          {
+            "assertion": "Создан пользователь",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "101aa093-104a-4a40-aa71-af99d2da7ae1",
+          "length": 24,
+          "cycles": 1,
+          "position": 2,
+          "iteration": 0,
+          "httpRequestId": "6129db11-f1ee-4431-a6e2-79b81a62cafd"
+        },
+        "item": {
+          "id": "42e76017-e438-436d-87f3-e26f20f2720a",
+          "name": "Получить код приглашения A",
+          "request": {
+            "url": {
+              "path": [
+                "users",
+                "me",
+                "referral-code"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userA}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "afac9d5b-d9de-46e2-af94-34c109cc7d4c",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код доступен', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().referralCode).to.eql(pm.collectionVariables.get('referralCodeA'));"
+                ],
+                "_lastExecutionId": "63fd1c14-b01f-4b06-8ebd-a5abe4dda2aa"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "users",
+              "me",
+              "referral-code"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "14"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "32f1c211-7df1-4e9b-aa73-10fd93880c4e",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "719c7bc2-0ac8-47d2-8b4e-0a7a1c4c3808",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:38 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "55"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              114,
+              101,
+              102,
+              101,
+              114,
+              114,
+              97,
+              108,
+              67,
+              111,
+              100,
+              101,
+              34,
+              58,
+              34,
+              55,
+              51,
+              100,
+              101,
+              102,
+              99,
+              101,
+              48,
+              45,
+              100,
+              57,
+              56,
+              50,
+              45,
+              52,
+              51,
+              55,
+              98,
+              45,
+              56,
+              52,
+              98,
+              51,
+              45,
+              100,
+              52,
+              56,
+              98,
+              102,
+              97,
+              53,
+              48,
+              55,
+              54,
+              48,
+              100,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 8,
+          "responseSize": 55
+        },
+        "id": "42e76017-e438-436d-87f3-e26f20f2720a",
+        "assertions": [
+          {
+            "assertion": "Код доступен",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "bfab97dc-3f59-4619-b60a-a95f9d8973af",
+          "length": 24,
+          "cycles": 1,
+          "position": 3,
+          "iteration": 0,
+          "httpRequestId": "9f6f905c-e241-44dc-a4fa-c14bacc42617"
+        },
+        "item": {
+          "id": "946c26c7-58f7-4c9a-9645-e47547b239a9",
+          "name": "Зарегестрировать приглашенного B",
+          "request": {
+            "url": {
+              "path": [
+                "users"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"login\":\"demo-b-{{$timestamp}}\",\"referralCode\":\"{{referralCodeA}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "56d81fde-9222-42fd-87b5-04d4bfd425d9",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Создан приглашённый', () => pm.response.to.have.status(201));",
+                  "const u = pm.response.json();",
+                  "pm.expect(u.id).to.be.a('number');",
+                  "pm.collectionVariables.set('userB', String(u.id));"
+                ],
+                "_lastExecutionId": "6c01b2e2-06ce-43f6-9841-459c1b721ff7"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "users"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "7730741d-119b-479f-8529-c1026420b724",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "83",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"login\":\"demo-b-1797424598\",\"referralCode\":\"73defce0-d982-437b-84b3-d48bfa50760d\"}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "26e9e47e-75ea-4768-9559-8051f74a7e4b",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:38 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "106"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              53,
+              44,
+              34,
+              108,
+              111,
+              103,
+              105,
+              110,
+              34,
+              58,
+              34,
+              100,
+              101,
+              109,
+              111,
+              45,
+              98,
+              45,
+              49,
+              55,
+              57,
+              55,
+              52,
+              50,
+              52,
+              53,
+              57,
+              56,
+              34,
+              44,
+              34,
+              114,
+              101,
+              102,
+              101,
+              114,
+              114,
+              97,
+              108,
+              67,
+              111,
+              100,
+              101,
+              34,
+              58,
+              34,
+              50,
+              51,
+              53,
+              97,
+              50,
+              100,
+              102,
+              49,
+              45,
+              48,
+              102,
+              101,
+              49,
+              45,
+              52,
+              100,
+              54,
+              98,
+              45,
+              56,
+              51,
+              100,
+              54,
+              45,
+              102,
+              99,
+              48,
+              50,
+              102,
+              102,
+              48,
+              57,
+              50,
+              100,
+              49,
+              53,
+              34,
+              44,
+              34,
+              105,
+              110,
+              118,
+              105,
+              116,
+              101,
+              114,
+              73,
+              100,
+              34,
+              58,
+              49,
+              52,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 28,
+          "responseSize": 106
+        },
+        "id": "946c26c7-58f7-4c9a-9645-e47547b239a9",
+        "assertions": [
+          {
+            "assertion": "Создан приглашённый",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "df331159-426f-42c6-b6f5-d8b0ecd62f89",
+          "length": 24,
+          "cycles": 1,
+          "position": 4,
+          "iteration": 0,
+          "httpRequestId": "8e93cb37-4565-4d53-85cf-0a24e2d1449e"
+        },
+        "item": {
+          "id": "9aae368a-90fa-4007-a8b6-05d4f2596eba",
+          "name": "Отобразить список приглашённых A",
+          "request": {
+            "url": {
+              "path": [
+                "users",
+                "me",
+                "invitees"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userA}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "29a9eead-12da-49ab-a78a-e29f6ed1dc29",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('B виден среди приглашённых', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().map(u => String(u.id));",
+                  "pm.expect(ids).to.include(pm.collectionVariables.get('userB'));"
+                ],
+                "_lastExecutionId": "cc55c2e5-3ac8-45be-9c92-5df502977cad"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "users",
+              "me",
+              "invitees"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "14"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "6c7be486-1510-48f2-8625-727b8b6c5286",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "681fd7da-1843-49f5-8992-75e1f06a0b09",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:38 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "39"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              91,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              53,
+              44,
+              34,
+              108,
+              111,
+              103,
+              105,
+              110,
+              34,
+              58,
+              34,
+              100,
+              101,
+              109,
+              111,
+              45,
+              98,
+              45,
+              49,
+              55,
+              57,
+              55,
+              52,
+              50,
+              52,
+              53,
+              57,
+              56,
+              34,
+              125,
+              93
+            ]
+          },
+          "cookie": [],
+          "responseTime": 19,
+          "responseSize": 39
+        },
+        "id": "9aae368a-90fa-4007-a8b6-05d4f2596eba",
+        "assertions": [
+          {
+            "assertion": "B виден среди приглашённых",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "eb77e553-7176-4b5e-b70d-29c718913e80",
+          "length": 24,
+          "cycles": 1,
+          "position": 5,
+          "iteration": 0,
+          "httpRequestId": "737e5a75-6447-47a0-8a1b-60b691af7f3e"
+        },
+        "item": {
+          "id": "d78c16eb-5b1b-4dc1-b2cb-1ead0aa21f91",
+          "name": "Отправить заявку в друзья A -> B",
+          "request": {
+            "url": {
+              "path": [
+                "friend-requests"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"recipientId\":{{userB}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "7b4807e9-e83c-4ad7-bac2-fcd0cbb2f0af",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Заявка создана', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.expect(r.status).to.eql('pending');",
+                  "pm.expect(String(r.senderId)).to.eql(pm.collectionVariables.get('userA'));",
+                  "pm.expect(String(r.recipientId)).to.eql(pm.collectionVariables.get('userB'));",
+                  "pm.collectionVariables.set('requestId', String(r.id));"
+                ],
+                "_lastExecutionId": "72021e99-b8f1-46b6-9707-61783c6c0802"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friend-requests"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "14"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "31c55071-3fcd-4775-a912-d753d1fb8b2a",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "18",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"recipientId\":15}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "1edc7b94-6285-4569-b68b-86d5e4c49bcb",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:38 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "58"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              53,
+              44,
+              34,
+              115,
+              101,
+              110,
+              100,
+              101,
+              114,
+              73,
+              100,
+              34,
+              58,
+              49,
+              52,
+              44,
+              34,
+              114,
+              101,
+              99,
+              105,
+              112,
+              105,
+              101,
+              110,
+              116,
+              73,
+              100,
+              34,
+              58,
+              49,
+              53,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              112,
+              101,
+              110,
+              100,
+              105,
+              110,
+              103,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 55,
+          "responseSize": 58
+        },
+        "id": "d78c16eb-5b1b-4dc1-b2cb-1ead0aa21f91",
+        "assertions": [
+          {
+            "assertion": "Заявка создана",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "c016bc78-7186-4b33-9341-89168412bb3c",
+          "length": 24,
+          "cycles": 1,
+          "position": 6,
+          "iteration": 0,
+          "httpRequestId": "5f486f79-bc9a-42f8-9ee4-8a9a3bcbbce3"
+        },
+        "item": {
+          "id": "42fd2445-f95b-4d59-bed2-513286b86b17",
+          "name": "Повторная отправка возвращает ту же заявку",
+          "request": {
+            "url": {
+              "path": [
+                "friend-requests"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"recipientId\":{{userB}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "9fc986f9-1a29-4a14-89c9-3bfef955ff87",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.expect(String(pm.response.json().id)).to.eql(pm.collectionVariables.get('requestId'));"
+                ],
+                "_lastExecutionId": "05be92fe-c671-4112-b6df-5b08da8ab9f3"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friend-requests"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "14"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "6c3d9423-20eb-4ad4-b04a-85e4fa28b443",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "18",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"recipientId\":15}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "0697746a-db1e-4837-8613-3ae4893cb227",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:38 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "58"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              53,
+              44,
+              34,
+              115,
+              101,
+              110,
+              100,
+              101,
+              114,
+              73,
+              100,
+              34,
+              58,
+              49,
+              52,
+              44,
+              34,
+              114,
+              101,
+              99,
+              105,
+              112,
+              105,
+              101,
+              110,
+              116,
+              73,
+              100,
+              34,
+              58,
+              49,
+              53,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              112,
+              101,
+              110,
+              100,
+              105,
+              110,
+              103,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 8,
+          "responseSize": 58
+        },
+        "id": "42fd2445-f95b-4d59-bed2-513286b86b17",
+        "assertions": [
+          {
+            "assertion": "HTTP 200",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "9c978484-5c96-4828-94c7-4fff822d6def",
+          "length": 24,
+          "cycles": 1,
+          "position": 7,
+          "iteration": 0,
+          "httpRequestId": "16315279-1b86-4f0f-a59a-1a095a7a6e43"
+        },
+        "item": {
+          "id": "de35ee61-e490-4aa2-a5fb-2d021c03a591",
+          "name": "Встречная заявка отклоняется",
+          "request": {
+            "url": {
+              "path": [
+                "friend-requests"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"recipientId\":{{userA}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "01c3f55a-d49b-4a35-883f-988ba8a3eab4",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().error.code).to.eql('REVERSE_REQUEST_EXISTS');"
+                ],
+                "_lastExecutionId": "73324a6c-0969-480b-8c88-37cfb94b76ce"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friend-requests"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "15"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "1fdb5437-91c5-4413-8755-011f241b13e7",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "18",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"recipientId\":14}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "c4e8fd78-a191-4a76-9c95-9acb1e204d77",
+          "status": "Conflict",
+          "code": 409,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:38 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "103"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              101,
+              114,
+              114,
+              111,
+              114,
+              34,
+              58,
+              123,
+              34,
+              99,
+              111,
+              100,
+              101,
+              34,
+              58,
+              34,
+              82,
+              69,
+              86,
+              69,
+              82,
+              83,
+              69,
+              95,
+              82,
+              69,
+              81,
+              85,
+              69,
+              83,
+              84,
+              95,
+              69,
+              88,
+              73,
+              83,
+              84,
+              83,
+              34,
+              44,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              84,
+              104,
+              101,
+              114,
+              101,
+              32,
+              105,
+              115,
+              32,
+              97,
+              32,
+              112,
+              101,
+              110,
+              100,
+              105,
+              110,
+              103,
+              32,
+              102,
+              114,
+              105,
+              101,
+              110,
+              100,
+              32,
+              114,
+              101,
+              113,
+              117,
+              101,
+              115,
+              116,
+              32,
+              102,
+              114,
+              111,
+              109,
+              32,
+              49,
+              52,
+              32,
+              116,
+              111,
+              32,
+              49,
+              53,
+              34,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 24,
+          "responseSize": 103
+        },
+        "id": "de35ee61-e490-4aa2-a5fb-2d021c03a591",
+        "assertions": [
+          {
+            "assertion": "HTTP 409",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "7a7854a6-0ac3-434c-9059-b5c0855ed6cf",
+          "length": 24,
+          "cycles": 1,
+          "position": 8,
+          "iteration": 0,
+          "httpRequestId": "389d8a78-8ad9-4fce-aa7f-7660f612d0b5"
+        },
+        "item": {
+          "id": "50aa7d4d-0c31-4305-8250-89befe011107",
+          "name": "Отправитель не может принять свою заявку",
+          "request": {
+            "url": {
+              "path": [
+                "friend-requests",
+                "{{requestId}}",
+                "accept"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userA}}"
+              }
+            ],
+            "method": "POST"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "36343f9d-e8aa-45ac-874e-be542d9e4440",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.expect(pm.response.json().error.code).to.eql('NOT_REQUEST_RECIPIENT');"
+                ],
+                "_lastExecutionId": "49b664e3-793a-4d22-8d7a-615ebf62ecfd"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friend-requests",
+              "5",
+              "accept"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "14"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "6022a855-7df4-4a73-bf54-7cd4679ac1d7",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "0",
+              "system": true
+            }
+          ],
+          "method": "POST"
+        },
+        "response": {
+          "id": "04b1b8f4-3adf-4472-b46f-21d4c94c5278",
+          "status": "Forbidden",
+          "code": 403,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:38 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "96"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              101,
+              114,
+              114,
+              111,
+              114,
+              34,
+              58,
+              123,
+              34,
+              99,
+              111,
+              100,
+              101,
+              34,
+              58,
+              34,
+              78,
+              79,
+              84,
+              95,
+              82,
+              69,
+              81,
+              85,
+              69,
+              83,
+              84,
+              95,
+              82,
+              69,
+              67,
+              73,
+              80,
+              73,
+              69,
+              78,
+              84,
+              34,
+              44,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              85,
+              115,
+              101,
+              114,
+              32,
+              49,
+              52,
+              32,
+              105,
+              115,
+              32,
+              110,
+              111,
+              116,
+              32,
+              116,
+              104,
+              101,
+              32,
+              114,
+              101,
+              99,
+              105,
+              112,
+              105,
+              101,
+              110,
+              116,
+              32,
+              111,
+              102,
+              32,
+              114,
+              101,
+              113,
+              117,
+              101,
+              115,
+              116,
+              32,
+              53,
+              34,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 21,
+          "responseSize": 96
+        },
+        "id": "50aa7d4d-0c31-4305-8250-89befe011107",
+        "assertions": [
+          {
+            "assertion": "HTTP 403",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "c774a188-32a0-43a6-88bd-504049f36eec",
+          "length": 24,
+          "cycles": 1,
+          "position": 9,
+          "iteration": 0,
+          "httpRequestId": "0941892f-5873-4991-b06f-5e0e5008c9d5"
+        },
+        "item": {
+          "id": "5b07d159-406f-448e-ba37-a1a8c8da6360",
+          "name": "Проверить входящие заявки у B",
+          "request": {
+            "url": {
+              "path": [
+                "friend-requests",
+                "incoming"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userB}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b5c76a40-f0c2-4ba1-8051-86d65706a367",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Заявка видна получателю', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().map(r => String(r.id));",
+                  "pm.expect(ids).to.include(pm.collectionVariables.get('requestId'));"
+                ],
+                "_lastExecutionId": "ddc914f8-5805-47ee-93b7-44a747836c45"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friend-requests",
+              "incoming"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "15"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "fd688526-cd8f-4e7f-ac4b-6ce0015fc475",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "39888a85-a131-4a08-b08a-19dbf73830e6",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:39 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "60"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              91,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              53,
+              44,
+              34,
+              115,
+              101,
+              110,
+              100,
+              101,
+              114,
+              73,
+              100,
+              34,
+              58,
+              49,
+              52,
+              44,
+              34,
+              114,
+              101,
+              99,
+              105,
+              112,
+              105,
+              101,
+              110,
+              116,
+              73,
+              100,
+              34,
+              58,
+              49,
+              53,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              112,
+              101,
+              110,
+              100,
+              105,
+              110,
+              103,
+              34,
+              125,
+              93
+            ]
+          },
+          "cookie": [],
+          "responseTime": 7,
+          "responseSize": 60
+        },
+        "id": "5b07d159-406f-448e-ba37-a1a8c8da6360",
+        "assertions": [
+          {
+            "assertion": "Заявка видна получателю",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "63934785-745b-4e21-924e-7565ffd97bd5",
+          "length": 24,
+          "cycles": 1,
+          "position": 10,
+          "iteration": 0,
+          "httpRequestId": "751836dd-f0fe-411b-9d2d-565eb4fb4ac1"
+        },
+        "item": {
+          "id": "c6328b18-13a1-4baa-8ae6-9ca64c00ae85",
+          "name": "Принять заявку от имени B",
+          "request": {
+            "url": {
+              "path": [
+                "friend-requests",
+                "{{requestId}}",
+                "accept"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userB}}"
+              }
+            ],
+            "method": "POST"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "bca6297e-2104-4ede-b710-88f4355eb860",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Заявка принята', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().status).to.eql('accepted');"
+                ],
+                "_lastExecutionId": "79e82a05-5027-4c47-8e93-94d9c9451d96"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friend-requests",
+              "5",
+              "accept"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "15"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "31c7f008-266a-4ce4-a5a4-f346e2c70baf",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "0",
+              "system": true
+            }
+          ],
+          "method": "POST"
+        },
+        "response": {
+          "id": "f0c4a949-5b18-4c0a-8459-6ab409cd23f2",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:39 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "59"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              53,
+              44,
+              34,
+              115,
+              101,
+              110,
+              100,
+              101,
+              114,
+              73,
+              100,
+              34,
+              58,
+              49,
+              52,
+              44,
+              34,
+              114,
+              101,
+              99,
+              105,
+              112,
+              105,
+              101,
+              110,
+              116,
+              73,
+              100,
+              34,
+              58,
+              49,
+              53,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              97,
+              99,
+              99,
+              101,
+              112,
+              116,
+              101,
+              100,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 29,
+          "responseSize": 59
+        },
+        "id": "c6328b18-13a1-4baa-8ae6-9ca64c00ae85",
+        "assertions": [
+          {
+            "assertion": "Заявка принята",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "57fc7d68-2992-4079-a882-e01bd9ffecc6",
+          "length": 24,
+          "cycles": 1,
+          "position": 11,
+          "iteration": 0,
+          "httpRequestId": "af764ed0-2432-48fb-bea4-e076aa4923b5"
+        },
+        "item": {
+          "id": "6e777187-c216-42d3-ae29-48cca9fb5ed9",
+          "name": "Отобразить список друзей A",
+          "request": {
+            "url": {
+              "path": [
+                "friends"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userA}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "2729c424-fa5b-4130-9ffc-c9268c0cbb94",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Дружба отображается у A', () => pm.response.to.have.status(200));",
+                  "const friend = pm.response.json().find(f => String(f.id) === pm.collectionVariables.get('userB'));\n                  pm.expect(friend).to.exist;\n                  pm.expect(friend.login).to.match(/^demo-b-/);"
+                ],
+                "_lastExecutionId": "2df59667-f802-4694-9f81-267d9e92a927"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friends"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "14"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "942c5c06-b217-4388-aa53-8d497ba7c4ba",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "2cb5621a-94a6-4b62-aaa5-6f58ed5ef294",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:39 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "39"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              91,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              53,
+              44,
+              34,
+              108,
+              111,
+              103,
+              105,
+              110,
+              34,
+              58,
+              34,
+              100,
+              101,
+              109,
+              111,
+              45,
+              98,
+              45,
+              49,
+              55,
+              57,
+              55,
+              52,
+              50,
+              52,
+              53,
+              57,
+              56,
+              34,
+              125,
+              93
+            ]
+          },
+          "cookie": [],
+          "responseTime": 11,
+          "responseSize": 39
+        },
+        "id": "6e777187-c216-42d3-ae29-48cca9fb5ed9",
+        "assertions": [
+          {
+            "assertion": "Дружба отображается у A",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "e7b1e9b0-8783-4c75-b0d7-e09b5d323b43",
+          "length": 24,
+          "cycles": 1,
+          "position": 12,
+          "iteration": 0,
+          "httpRequestId": "7aea4c50-0a40-413a-83c1-8f9393fbcf8a"
+        },
+        "item": {
+          "id": "b2abe378-ccca-43a8-86c6-5e76300853c7",
+          "name": "Отобразить список друзей B",
+          "request": {
+            "url": {
+              "path": [
+                "friends"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userB}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "bde3f077-a5be-40b5-9b30-1fecb6601cdc",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Дружба отображается у B', () => pm.response.to.have.status(200));",
+                  "const friend = pm.response.json().find(f => String(f.id) === pm.collectionVariables.get('userA'));\n                  pm.expect(friend).to.exist;\n                  pm.expect(friend.login).to.match(/^demo-a-/);"
+                ],
+                "_lastExecutionId": "1d403950-62da-47ac-a206-7fa83a02266b"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friends"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "15"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "392f2cb3-8e05-48d2-8335-f5561ba42a78",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "5db34a09-0fa7-4c1b-a2ea-3829a07f9f19",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:39 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "39"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              91,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              52,
+              44,
+              34,
+              108,
+              111,
+              103,
+              105,
+              110,
+              34,
+              58,
+              34,
+              100,
+              101,
+              109,
+              111,
+              45,
+              97,
+              45,
+              49,
+              55,
+              57,
+              55,
+              52,
+              50,
+              52,
+              53,
+              57,
+              56,
+              34,
+              125,
+              93
+            ]
+          },
+          "cookie": [],
+          "responseTime": 5,
+          "responseSize": 39
+        },
+        "id": "b2abe378-ccca-43a8-86c6-5e76300853c7",
+        "assertions": [
+          {
+            "assertion": "Дружба отображается у B",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "65ea3e07-fad6-4c1f-92d9-58ac616f692f",
+          "length": 24,
+          "cycles": 1,
+          "position": 13,
+          "iteration": 0,
+          "httpRequestId": "da49f457-efc1-4f9a-83e9-3a625846be63"
+        },
+        "item": {
+          "id": "27ee146f-85d0-45bf-9de9-39bf643bfb0f",
+          "name": "Удалить дружбу A - B",
+          "request": {
+            "url": {
+              "path": [
+                "friends",
+                "{{userA}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userB}}"
+              }
+            ],
+            "method": "DELETE"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "7fe5bebe-7007-4d82-a5fc-47ada261421b",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Дружба удалена', () => pm.response.to.have.status(204));"
+                ],
+                "_lastExecutionId": "26ff9a17-dd31-40d3-a3f1-8e72ded3df7f"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friends",
+              "14"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "15"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "1ca1e4fc-5b16-410f-b85a-de9fb7a9a85f",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "DELETE"
+        },
+        "response": {
+          "id": "67c19820-a359-463b-b12b-ac9b3052645e",
+          "status": "No Content",
+          "code": 204,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:39 GMT"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": []
+          },
+          "cookie": [],
+          "responseTime": 7,
+          "responseSize": 0
+        },
+        "id": "27ee146f-85d0-45bf-9de9-39bf643bfb0f",
+        "assertions": [
+          {
+            "assertion": "Дружба удалена",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "d5ca4fd0-2575-4d89-a6d3-47b59670c3a9",
+          "length": 24,
+          "cycles": 1,
+          "position": 14,
+          "iteration": 0,
+          "httpRequestId": "2d83f958-70df-4ab1-a913-bda7f3b67425"
+        },
+        "item": {
+          "id": "ee7af4be-b4ec-4dd8-9412-9807bc4401b7",
+          "name": "Повторное удаление друга успешно",
+          "request": {
+            "url": {
+              "path": [
+                "friends",
+                "{{userA}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userB}}"
+              }
+            ],
+            "method": "DELETE"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "80bd6406-a72d-412c-95fc-8dd17724caf7",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.response.to.have.status(204));"
+                ],
+                "_lastExecutionId": "01842a23-bf46-40cd-b077-6d4e7fc02e80"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friends",
+              "14"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "15"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "5b2b140c-74a7-4f75-8aab-9a1a774a174d",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "DELETE"
+        },
+        "response": {
+          "id": "b5714d87-4d46-4078-a8ae-62088b2a41f5",
+          "status": "No Content",
+          "code": 204,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:39 GMT"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": []
+          },
+          "cookie": [],
+          "responseTime": 6,
+          "responseSize": 0
+        },
+        "id": "ee7af4be-b4ec-4dd8-9412-9807bc4401b7",
+        "assertions": [
+          {
+            "assertion": "HTTP 204",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "c2ea9bc5-cfe4-4197-8f95-366aaa583c09",
+          "length": 24,
+          "cycles": 1,
+          "position": 15,
+          "iteration": 0,
+          "httpRequestId": "a420da05-f69d-48d0-aa1c-6b8bc3427e61"
+        },
+        "item": {
+          "id": "062ed59d-a4b9-4366-b91d-8f4de5824edc",
+          "name": "Повторное принятие не восстанавливает удалённую дружбу",
+          "request": {
+            "url": {
+              "path": [
+                "friend-requests",
+                "{{requestId}}",
+                "accept"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userB}}"
+              }
+            ],
+            "method": "POST"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "af88a08d-c455-47b1-826e-ca4c2de9a3e6",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+                ],
+                "_lastExecutionId": "41322dac-66f8-4883-9058-75cae13b46b9"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friend-requests",
+              "5",
+              "accept"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "15"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "7bebb7b2-3181-4754-9530-4c536d13b507",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "0",
+              "system": true
+            }
+          ],
+          "method": "POST"
+        },
+        "response": {
+          "id": "85a01b08-6634-4d4c-bd4d-e010c093e12f",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:39 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "59"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              53,
+              44,
+              34,
+              115,
+              101,
+              110,
+              100,
+              101,
+              114,
+              73,
+              100,
+              34,
+              58,
+              49,
+              52,
+              44,
+              34,
+              114,
+              101,
+              99,
+              105,
+              112,
+              105,
+              101,
+              110,
+              116,
+              73,
+              100,
+              34,
+              58,
+              49,
+              53,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              97,
+              99,
+              99,
+              101,
+              112,
+              116,
+              101,
+              100,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 5,
+          "responseSize": 59
+        },
+        "id": "062ed59d-a4b9-4366-b91d-8f4de5824edc",
+        "assertions": [
+          {
+            "assertion": "HTTP 200",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "0b7f13f3-5937-4bc1-8920-b34d37300ae8",
+          "length": 24,
+          "cycles": 1,
+          "position": 16,
+          "iteration": 0,
+          "httpRequestId": "0ac9d78f-862e-4593-bc54-48756bb9cfc7"
+        },
+        "item": {
+          "id": "a1c835ec-1949-4601-81a9-dcbcda8b1d3e",
+          "name": "Отобразить список друзей B",
+          "request": {
+            "url": {
+              "path": [
+                "friends"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userB}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "e413d77b-207f-449c-b9fb-cda9c893fa05",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Список друзей пуст', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().map(f => String(f.id))).to.not.include(pm.collectionVariables.get('userA'));"
+                ],
+                "_lastExecutionId": "848b24e8-85ee-4587-9a2f-e7e6c008e030"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friends"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "15"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "4d6a9a42-0f44-4713-803e-e582a8515c4a",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "ea1650df-aba5-44b4-b8cf-343d2aabece7",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:39 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "2"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              91,
+              93
+            ]
+          },
+          "cookie": [],
+          "responseTime": 5,
+          "responseSize": 2
+        },
+        "id": "a1c835ec-1949-4601-81a9-dcbcda8b1d3e",
+        "assertions": [
+          {
+            "assertion": "Список друзей пуст",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "f4ae5e70-e32a-40ed-8f39-14fb291a1a29",
+          "length": 24,
+          "cycles": 1,
+          "position": 17,
+          "iteration": 0,
+          "httpRequestId": "08d896f8-7eb5-4360-bbc5-f804b9a57941"
+        },
+        "item": {
+          "id": "d02e2ff1-857e-485e-bbf0-0301a85bcd42",
+          "name": "Отобразить сохранение реферальной связи",
+          "request": {
+            "url": {
+              "path": [
+                "users",
+                "me",
+                "invitees"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userA}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1020d292-9a31-4234-9276-edb01a608874",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('B всё ещё приглашён пользователем A', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().map(u => String(u.id))).to.include(pm.collectionVariables.get('userB'));"
+                ],
+                "_lastExecutionId": "f7809997-7ef8-4aa3-8b6d-2ef37a78b97a"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "users",
+              "me",
+              "invitees"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "14"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "1c68e75b-ccfa-4bfd-97a9-0c97baa83f69",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "9f06f1ce-26a9-4a1c-8290-e907bbffed2b",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:39 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "39"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              91,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              53,
+              44,
+              34,
+              108,
+              111,
+              103,
+              105,
+              110,
+              34,
+              58,
+              34,
+              100,
+              101,
+              109,
+              111,
+              45,
+              98,
+              45,
+              49,
+              55,
+              57,
+              55,
+              52,
+              50,
+              52,
+              53,
+              57,
+              56,
+              34,
+              125,
+              93
+            ]
+          },
+          "cookie": [],
+          "responseTime": 5,
+          "responseSize": 39
+        },
+        "id": "d02e2ff1-857e-485e-bbf0-0301a85bcd42",
+        "assertions": [
+          {
+            "assertion": "B всё ещё приглашён пользователем A",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "b6e00a45-d676-43ce-9a75-f1f5267594a3",
+          "length": 24,
+          "cycles": 1,
+          "position": 18,
+          "iteration": 0,
+          "httpRequestId": "a08bc05f-06eb-4680-b7de-28fdbe1817c0"
+        },
+        "item": {
+          "id": "07fdaa0f-13d1-4b78-81ca-7d8f0c675cda",
+          "name": "401 — нет X-User-Id",
+          "request": {
+            "url": {
+              "path": [
+                "friends"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1ad78cbb-d8b8-49df-ba5b-25c7053fd012",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('USER_ID_REQUIRED', () => pm.expect(pm.response.json().error.code).to.eql('USER_ID_REQUIRED'));"
+                ],
+                "_lastExecutionId": "ae1def8f-6e65-4eea-80d7-364caef2e779"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friends"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "09efe36d-eef5-4b6d-92bf-b09df5fa66b4",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "8acba972-9080-40b3-9a04-15b888270404",
+          "status": "Unauthorized",
+          "code": 401,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:39 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "78"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              101,
+              114,
+              114,
+              111,
+              114,
+              34,
+              58,
+              123,
+              34,
+              99,
+              111,
+              100,
+              101,
+              34,
+              58,
+              34,
+              85,
+              83,
+              69,
+              82,
+              95,
+              73,
+              68,
+              95,
+              82,
+              69,
+              81,
+              85,
+              73,
+              82,
+              69,
+              68,
+              34,
+              44,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              88,
+              45,
+              85,
+              115,
+              101,
+              114,
+              45,
+              73,
+              100,
+              32,
+              104,
+              101,
+              97,
+              100,
+              101,
+              114,
+              32,
+              105,
+              115,
+              32,
+              114,
+              101,
+              113,
+              117,
+              105,
+              114,
+              101,
+              100,
+              34,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 3,
+          "responseSize": 78
+        },
+        "id": "07fdaa0f-13d1-4b78-81ca-7d8f0c675cda",
+        "assertions": [
+          {
+            "assertion": "HTTP 401",
+            "skipped": false
+          },
+          {
+            "assertion": "USER_ID_REQUIRED",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "4073a592-53f3-468c-9783-e1f744c23818",
+          "length": 24,
+          "cycles": 1,
+          "position": 19,
+          "iteration": 0,
+          "httpRequestId": "e2462eaa-afea-4fc7-9e50-9c69ed79ac79"
+        },
+        "item": {
+          "id": "40d484d2-410d-40b5-ad09-6b7f2a0617ce",
+          "name": "400 — заявка самому себе",
+          "request": {
+            "url": {
+              "path": [
+                "friend-requests"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"recipientId\":{{userA}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1c49c290-753c-41f1-b594-6c7c4e54877c",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('SELF_REQUEST', () => pm.expect(pm.response.json().error.code).to.eql('SELF_REQUEST'));"
+                ],
+                "_lastExecutionId": "bba08ed7-12af-4f09-bcc2-0f8c66e345b5"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friend-requests"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "14"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "3d4b5e17-972b-470c-be6d-2bb54ce1e7fa",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "18",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"recipientId\":14}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "27cf2b46-91c7-43f7-bf1b-a1147fd0c7ab",
+          "status": "Bad Request",
+          "code": 400,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:39 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "91"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              101,
+              114,
+              114,
+              111,
+              114,
+              34,
+              58,
+              123,
+              34,
+              99,
+              111,
+              100,
+              101,
+              34,
+              58,
+              34,
+              83,
+              69,
+              76,
+              70,
+              95,
+              82,
+              69,
+              81,
+              85,
+              69,
+              83,
+              84,
+              34,
+              44,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              67,
+              97,
+              110,
+              110,
+              111,
+              116,
+              32,
+              115,
+              101,
+              110,
+              100,
+              32,
+              102,
+              114,
+              105,
+              101,
+              110,
+              100,
+              32,
+              114,
+              101,
+              113,
+              117,
+              101,
+              115,
+              116,
+              32,
+              116,
+              111,
+              32,
+              121,
+              111,
+              117,
+              114,
+              115,
+              101,
+              108,
+              102,
+              58,
+              32,
+              105,
+              100,
+              61,
+              49,
+              52,
+              34,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 5,
+          "responseSize": 91
+        },
+        "id": "40d484d2-410d-40b5-ad09-6b7f2a0617ce",
+        "assertions": [
+          {
+            "assertion": "HTTP 400",
+            "skipped": false
+          },
+          {
+            "assertion": "SELF_REQUEST",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "44c7cf70-54e4-4f34-8683-648ca271ea75",
+          "length": 24,
+          "cycles": 1,
+          "position": 20,
+          "iteration": 0,
+          "httpRequestId": "bca9a324-5eea-45da-af48-dee04a10cdba"
+        },
+        "item": {
+          "id": "450e64cb-43a6-4a4c-a854-200deb99f128",
+          "name": "404 — неизвестный получатель",
+          "request": {
+            "url": {
+              "path": [
+                "friend-requests"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"recipientId\":9223372036854775807}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "9342101d-3e89-48d9-ae44-1b2ae9a5afc1",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('RECIPIENT_NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('RECIPIENT_NOT_FOUND'));"
+                ],
+                "_lastExecutionId": "1c5a2119-ba9a-4f62-a9a3-c44412f3dafa"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friend-requests"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "14"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "eafc16fc-2201-482d-b99a-ec6bfc27506c",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "35",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"recipientId\":9223372036854775807}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "021b95e8-f00a-4db8-ae10-96d32cba40c0",
+          "status": "Not Found",
+          "code": 404,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:40 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "96"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              101,
+              114,
+              114,
+              111,
+              114,
+              34,
+              58,
+              123,
+              34,
+              99,
+              111,
+              100,
+              101,
+              34,
+              58,
+              34,
+              82,
+              69,
+              67,
+              73,
+              80,
+              73,
+              69,
+              78,
+              84,
+              95,
+              78,
+              79,
+              84,
+              95,
+              70,
+              79,
+              85,
+              78,
+              68,
+              34,
+              44,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              82,
+              101,
+              99,
+              105,
+              112,
+              105,
+              101,
+              110,
+              116,
+              32,
+              110,
+              111,
+              116,
+              32,
+              102,
+              111,
+              117,
+              110,
+              100,
+              58,
+              32,
+              105,
+              100,
+              61,
+              57,
+              50,
+              50,
+              51,
+              51,
+              55,
+              50,
+              48,
+              51,
+              54,
+              56,
+              53,
+              52,
+              55,
+              55,
+              53,
+              56,
+              48,
+              55,
+              34,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 6,
+          "responseSize": 96
+        },
+        "id": "450e64cb-43a6-4a4c-a854-200deb99f128",
+        "assertions": [
+          {
+            "assertion": "HTTP 404",
+            "skipped": false
+          },
+          {
+            "assertion": "RECIPIENT_NOT_FOUND",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "c7eb802e-0a6c-4a61-a6be-07760251b005",
+          "length": 24,
+          "cycles": 1,
+          "position": 21,
+          "iteration": 0,
+          "httpRequestId": "006d3d5e-2989-4c5d-ad47-7b3fef27d676"
+        },
+        "item": {
+          "id": "94fcbc91-8fc4-4d94-ac77-079ef77e7158",
+          "name": "409 — изменить принятое решение на отклонение",
+          "request": {
+            "url": {
+              "path": [
+                "friend-requests",
+                "{{requestId}}",
+                "reject"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userB}}"
+              }
+            ],
+            "method": "POST"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "7639dc92-588e-43c0-bd48-a489e39deaf4",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('DECISION_CONFLICT', () => pm.expect(pm.response.json().error.code).to.eql('DECISION_CONFLICT'));"
+                ],
+                "_lastExecutionId": "48c765ac-23e4-4ca7-8217-bc928d81af1c"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "friend-requests",
+              "5",
+              "reject"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-User-Id",
+              "value": "15"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "1b6efcb6-7c90-4081-b7c5-6387985d31e4",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "0",
+              "system": true
+            }
+          ],
+          "method": "POST"
+        },
+        "response": {
+          "id": "4dc1d41a-9a82-4d55-83c2-9a298d300429",
+          "status": "Conflict",
+          "code": 409,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:40 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "116"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              101,
+              114,
+              114,
+              111,
+              114,
+              34,
+              58,
+              123,
+              34,
+              99,
+              111,
+              100,
+              101,
+              34,
+              58,
+              34,
+              68,
+              69,
+              67,
+              73,
+              83,
+              73,
+              79,
+              78,
+              95,
+              67,
+              79,
+              78,
+              70,
+              76,
+              73,
+              67,
+              84,
+              34,
+              44,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              82,
+              101,
+              113,
+              117,
+              101,
+              115,
+              116,
+              32,
+              53,
+              32,
+              105,
+              115,
+              32,
+              97,
+              108,
+              114,
+              101,
+              97,
+              100,
+              121,
+              32,
+              65,
+              67,
+              67,
+              69,
+              80,
+              84,
+              69,
+              68,
+              44,
+              32,
+              99,
+              97,
+              110,
+              110,
+              111,
+              116,
+              32,
+              99,
+              104,
+              97,
+              110,
+              103,
+              101,
+              32,
+              100,
+              101,
+              99,
+              105,
+              115,
+              105,
+              111,
+              110,
+              32,
+              116,
+              111,
+              32,
+              82,
+              69,
+              74,
+              69,
+              67,
+              84,
+              69,
+              68,
+              34,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 6,
+          "responseSize": 116
+        },
+        "id": "94fcbc91-8fc4-4d94-ac77-079ef77e7158",
+        "assertions": [
+          {
+            "assertion": "HTTP 409",
+            "skipped": false
+          },
+          {
+            "assertion": "DECISION_CONFLICT",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "e0bc05ed-9ccf-4caa-bf73-36871ba8c057",
+          "length": 24,
+          "cycles": 1,
+          "position": 22,
+          "iteration": 0,
+          "httpRequestId": "6caedbab-3db8-464d-89a3-3885ec9ba707"
+        },
+        "item": {
+          "id": "9dc3e1d2-a069-4df2-a20f-6ffc395d9711",
+          "name": "409 — повторный логин",
+          "request": {
+            "url": {
+              "path": [
+                "users"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"login\":\"{{loginA}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "6b82267b-d842-4f0d-aec8-6e0b6dc46faf",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().error.code).to.eql('LOGIN_ALREADY_EXISTS');"
+                ],
+                "_lastExecutionId": "f08bfe25-c56b-435d-a4d0-5dc3786153b0"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "users"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "b6b38e84-116b-43aa-b2b8-ccac8ac9b313",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "29",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"login\":\"demo-a-1797424598\"}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "6fa5c4e8-e6c2-422d-a845-cffcd54c2873",
+          "status": "Conflict",
+          "code": 409,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:40 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "81"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              101,
+              114,
+              114,
+              111,
+              114,
+              34,
+              58,
+              123,
+              34,
+              99,
+              111,
+              100,
+              101,
+              34,
+              58,
+              34,
+              76,
+              79,
+              71,
+              73,
+              78,
+              95,
+              65,
+              76,
+              82,
+              69,
+              65,
+              68,
+              89,
+              95,
+              69,
+              88,
+              73,
+              83,
+              84,
+              83,
+              34,
+              44,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              76,
+              111,
+              103,
+              105,
+              110,
+              32,
+              105,
+              115,
+              32,
+              97,
+              108,
+              114,
+              101,
+              97,
+              100,
+              121,
+              32,
+              114,
+              101,
+              103,
+              105,
+              115,
+              116,
+              101,
+              114,
+              101,
+              100,
+              34,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 6,
+          "responseSize": 81
+        },
+        "id": "9dc3e1d2-a069-4df2-a20f-6ffc395d9711",
+        "assertions": [
+          {
+            "assertion": "HTTP 409",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "929b1eb5-52a6-4f67-952c-463f0831faa6",
+          "length": 24,
+          "cycles": 1,
+          "position": 23,
+          "iteration": 0,
+          "httpRequestId": "75f8d1bc-ee60-4a0a-8f11-80f17fa639dd"
+        },
+        "item": {
+          "id": "fee9a230-c707-4bb9-a1ed-be30614a6a3b",
+          "name": "400 — неизвестный реферальный код",
+          "request": {
+            "url": {
+              "path": [
+                "users"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"login\":\"bad-ref-{{$timestamp}}\",\"referralCode\":\"00000000-0000-0000-0000-000000000000\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "db74ee18-3100-48e2-9826-7a2e9a954edf",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().error.code).to.eql('INVALID_REFERRAL_CODE');"
+                ],
+                "_lastExecutionId": "ca071dc3-55b2-44d6-aac9-aaffa619e92f"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8080",
+            "path": [
+              "users"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "1a854cd7-768a-4e34-ad0e-3957e9503a79",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8080",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "84",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"login\":\"bad-ref-1797424600\",\"referralCode\":\"00000000-0000-0000-0000-000000000000\"}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "c4f59840-323e-4abc-b1e0-64f5f46af6e9",
+          "status": "Bad Request",
+          "code": 400,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 16 Dec 2026 12:36:40 GMT"
+            },
+            {
+              "key": "Content-type",
+              "value": "application/json; charset=UTF-8"
+            },
+            {
+              "key": "Content-length",
+              "value": "76"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              101,
+              114,
+              114,
+              111,
+              114,
+              34,
+              58,
+              123,
+              34,
+              99,
+              111,
+              100,
+              101,
+              34,
+              58,
+              34,
+              73,
+              78,
+              86,
+              65,
+              76,
+              73,
+              68,
+              95,
+              82,
+              69,
+              70,
+              69,
+              82,
+              82,
+              65,
+              76,
+              95,
+              67,
+              79,
+              68,
+              69,
+              34,
+              44,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              85,
+              110,
+              107,
+              110,
+              111,
+              119,
+              110,
+              32,
+              114,
+              101,
+              102,
+              101,
+              114,
+              114,
+              97,
+              108,
+              32,
+              99,
+              111,
+              100,
+              101,
+              34,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 6,
+          "responseSize": 76
+        },
+        "id": "fee9a230-c707-4bb9-a1ed-be30614a6a3b",
+        "assertions": [
+          {
+            "assertion": "HTTP 400",
+            "skipped": false
+          }
+        ]
+      }
+    ],
+    "transfers": {
+      "responseTotal": 1470
+    },
+    "failures": [],
+    "error": null
+  }
+}

@@ -66,20 +66,21 @@ class UserControllerTest {
 
     @Test
     void codeIsStableAndReusableAndListsOnlyDirectInvitees() throws Exception {
-        var parent = register("{}");
+        var parent = register("{\"login\":\"parent\"}");
         long parentId = parent.required("id").asLong();
         String code = parent.required("referralCode").asText();
         assertEquals(code, get("/referral-code", parentId).required("referralCode").asText());
         assertEquals(0, get("/invitees", parentId).size());
 
-        var first = register(withCode(code));
-        var second = register(withCode(code));
+        var first = register(withCode(code, "child" + System.nanoTime()));
+        var second = register(withCode(code, "child" + System.nanoTime()));
         assertNotEquals(code, first.required("referralCode").asText());
-        var grandchild = register(withCode(first.required("referralCode").asText()));
+        var grandchild = register(withCode(first.required("referralCode").asText(), "grandchild"));
         var list = get("/invitees", parentId);
         assertTrue(list.isArray());
         assertEquals(2, list.size());
         assertEquals(first.required("id"), list.get(0).required("id"));
+        assertEquals("child" + "", list.get(0).required("login").asText().substring(0, 5));
         assertEquals(second.required("id"), list.get(1).required("id"));
         var children = get("/invitees", first.required("id").asLong());
         assertEquals(1, children.size());
@@ -89,7 +90,7 @@ class UserControllerTest {
     @Test
     void invalidRegistrationsLeaveNoUsers() throws Exception {
         long before = userCount();
-        for (String body : new String[]{withCode(UUID.randomUUID().toString()), withCode("bad"),
+        for (String body : new String[]{withCode(UUID.randomUUID().toString(), "invalid"), withCode("bad", "invalid"),
                 "{\"referralCode\":null}", "{\"referralCode\":123}", "[]", "{\"id\":1}", "{"}) {
             assertEquals(400, request("/users", body, null).statusCode(), body);
         }
@@ -113,7 +114,7 @@ class UserControllerTest {
         UserLookup lookup = users;
         try (var writer = db.getConnection(); var observer = db.getConnection()) {
             writer.setAutoCommit(false);
-            long id = users.register(writer, null).id();
+            long id = users.register(writer, "transaction-user", null).id();
             assertTrue(lookup.existsById(writer, id));
             assertFalse(lookup.existsById(observer, id));
             writer.rollback();
@@ -129,8 +130,8 @@ class UserControllerTest {
         }
     }
 
-    private String withCode(String code) {
-        return "{\"referralCode\":\"" + code + "\"}";
+    private String withCode(String code, String login) {
+        return "{\"login\":\"" + login + "\",\"referralCode\":\"" + code + "\"}";
     }
 
     private JsonNode register(String body) throws Exception {
@@ -157,3 +158,8 @@ class UserControllerTest {
         return client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
     }
 }
+
+
+
+
+

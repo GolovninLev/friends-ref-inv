@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "ed69b294-ef27-445f-844d-6f50950b44b1",
     "name": "Friends Referral Inv — демонстрация API",
-    "description": "Демо API пользователей, реферальных приглашений, заявок в друзья и дружбы",
+    "description": "Основной поток и негативные проверки. Сначала запускайте демонстрационную папку целиком, затем негативные проверки.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "33854322"
   },
@@ -52,7 +52,8 @@
                   "pm.expect(u.id).to.be.a('number');",
                   "pm.expect(u.referralCode).to.be.a('string');",
                   "pm.collectionVariables.set('userA', String(u.id));",
-                  "pm.collectionVariables.set('referralCodeA', u.referralCode);"
+                  "pm.collectionVariables.set('referralCodeA', u.referralCode);",
+                  "pm.collectionVariables.set('loginA', u.login);"
                 ]
               }
             }
@@ -67,7 +68,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{}",
+              "raw": "{\"login\":\"demo-a-{{$timestamp}}\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -148,7 +149,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"referralCode\":\"{{referralCodeA}}\"}",
+              "raw": "{\"login\":\"demo-b-{{$timestamp}}\",\"referralCode\":\"{{referralCodeA}}\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -256,6 +257,136 @@
           "response": []
         },
         {
+          "name": "Повторная отправка возвращает ту же заявку",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/friend-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "friend-requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"recipientId\":{{userB}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.expect(String(pm.response.json().id)).to.eql(pm.collectionVariables.get('requestId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Встречная заявка отклоняется",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/friend-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "friend-requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"recipientId\":{{userA}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().error.code).to.eql('REVERSE_REQUEST_EXISTS');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отправитель не может принять свою заявку",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/friend-requests/{{requestId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "friend-requests",
+                "{{requestId}}",
+                "accept"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.expect(pm.response.json().error.code).to.eql('NOT_REQUEST_RECIPIENT');"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Проверить входящие заявки у B",
           "event": [
             {
@@ -336,7 +467,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Дружба отображается у A', () => pm.response.to.have.status(200));",
-                  "pm.expect(pm.response.json().map(f => String(f.id))).to.include(pm.collectionVariables.get('userB'));"
+                  "const friend = pm.response.json().find(f => String(f.id) === pm.collectionVariables.get('userB'));\n                  pm.expect(friend).to.exist;\n                  pm.expect(friend.login).to.match(/^demo-b-/);"
                 ]
               }
             }
@@ -370,7 +501,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Дружба отображается у B', () => pm.response.to.have.status(200));",
-                  "pm.expect(pm.response.json().map(f => String(f.id))).to.include(pm.collectionVariables.get('userA'));"
+                  "const friend = pm.response.json().find(f => String(f.id) === pm.collectionVariables.get('userA'));\n                  pm.expect(friend).to.exist;\n                  pm.expect(friend.login).to.match(/^demo-a-/);"
                 ]
               }
             }
@@ -428,6 +559,75 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Повторное удаление друга успешно",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/friends/{{userA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "friends",
+                "{{userA}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторное принятие не восстанавливает удалённую дружбу",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/friend-requests/{{requestId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "friend-requests",
+                "{{requestId}}",
+                "accept"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Отобразить список друзей B",
@@ -663,6 +863,92 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "409 — повторный логин",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"login\":\"{{loginA}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().error.code).to.eql('LOGIN_ALREADY_EXISTS');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 — неизвестный реферальный код",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"login\":\"bad-ref-{{$timestamp}}\",\"referralCode\":\"00000000-0000-0000-0000-000000000000\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().error.code).to.eql('INVALID_REFERRAL_CODE');"
+                ]
+              }
+            }
+          ]
         }
       ],
       "description": "Запускайте после основного сценария: используются userA, userB и requestId, сохранённые демонстрацией."

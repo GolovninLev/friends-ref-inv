@@ -18,6 +18,8 @@ public interface FriendshipRepository extends FriendshipGateway {
      * в порядке возрастания ID.
      */
     List<Long> findFriendIds(Connection connection, Long userId) throws SQLException;
+    List<Friend> findFriends(Connection connection, Long userId) throws SQLException;
+    record Friend(long id, String login) {}
 
     /**
      * Удаляет связь пары независимо от порядка аргументов.

@@ -298,7 +298,7 @@ class FriendRequestsIntegrationTest {
 
     private User register(String referralCode) throws Exception {
         String body = JsonMapper.getInstance().writeValueAsString(
-            referralCode == null ? Map.of() : Map.of("referralCode", referralCode)
+            referralCode == null ? Map.of("login", "user-" + System.nanoTime()) : Map.of("login", "user-" + System.nanoTime(), "referralCode", referralCode)
         );
         // Проверяем существующий контракт модуля пользователей, не меняя его в этой задаче.
         JsonNode user = json(request("POST", "/users", null, body), 201);
@@ -407,3 +407,4 @@ class FriendRequestsIntegrationTest {
 
     private record User(long id, String referralCode) {}
 }
+

@@ -79,14 +79,14 @@ curl http://localhost:8080/health
 | Метод и путь | Заголовки | Тело запроса | Успешный ответ | Назначение |
 |---|---|---|---|---|
 | `GET /health` | — | — | `200`, `{"status":"ok"}` | Проверка доступности сервера |
-| `POST /users` | — | `{}` или `{"referralCode":"<UUID>"}` | `201`, объект с `id` и `referralCode` | Регистрация пользователя; код необязателен |
+| `POST /users` | — | `{"login":"alice"}` или `{"login":"bob","referralCode":"<UUID>"}` | `201`, объект с `id` и `referralCode` | Регистрация пользователя; код необязателен |
 | `GET /users/me/referral-code` | `X-User-Id` | — | `200`, `{"referralCode":"<UUID>"}` | Получить свой код приглашения |
-| `GET /users/me/invitees` | `X-User-Id` | — | `200`, массив объектов `{"id":...}` | Список приглашённых пользователей |
+| `GET /users/me/invitees` | `X-User-Id` | — | `200`, массив объектов `{"id":...,"login":"..."}` | Список прямых приглашённых (ID, логин и количество элементов) |
 | `POST /friend-requests` | `X-User-Id` | `{"recipientId":123}` | `200`, объект заявки | Создать заявку или вернуть уже существующую исходящую `pending` |
 | `GET /friend-requests/incoming` | `X-User-Id` | — | `200`, массив заявок | Получить входящие заявки со статусом `pending` |
 | `POST /friend-requests/{requestId}/accept` | `X-User-Id` | — | `200`, объект заявки со статусом `accepted` | Принять входящую заявку; создаёт дружбу |
 | `POST /friend-requests/{requestId}/reject` | `X-User-Id` | — | `200`, объект заявки со статусом `rejected` | Отклонить входящую заявку |
-| `GET /friends` | `X-User-Id` | — | `200`, массив объектов `{"id":...}` | Получить список друзей |
+| `GET /friends` | `X-User-Id` | — | `200`, массив объектов `{"id":...,"login":"..."}` | Получить список друзей |
 | `DELETE /friends/{friendId}` | `X-User-Id` | — | `204`, без тела | Удалить дружескую связь; повторное удаление допустимо |
 
 Объект заявки содержит `id`, `senderId`, `recipientId` и `status`.
@@ -117,3 +117,4 @@ mvn test
 ## Postman
 
 Коллекция для ручной проверки API: [`docs/testing/Friends Referral Inv.postman_collection.json`](docs/testing/Friends%20Referral%20Inv.postman_collection.json). Импортируйте JSON-файл в Postman, запустите API и укажите переменную `baseUrl` (по умолчанию `http://localhost:8080`). В коллекции есть демонстрационные и негативные сценарии; запросы демонстрации потока выполнять по порядку.
+

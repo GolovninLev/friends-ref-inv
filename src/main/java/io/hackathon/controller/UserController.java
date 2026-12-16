@@ -24,8 +24,13 @@ public final class UserController {
     public void registerRoutes(Router router) {
         router.addRoute("POST", "/users", (exchange, match) -> {
             var body = RequestBodyReader.readJson(exchange, JsonNode.class);
+            if (!body.isObject() || !body.has("login") || !body.get("login").isTextual()) {
+                throw HttpException.badRequest("LOGIN_REQUIRED", "login must be a non-empty string");
+            }
+            String login = body.get("login").textValue().trim();
+            if (login.isEmpty() || login.length() > 100) throw HttpException.badRequest("INVALID_LOGIN", "login length must be 1..100");
             UUID invitation = readInvitation(body);
-            var user = transactions.execute(connection -> users.register(connection, invitation));
+            var user = transactions.execute(connection -> users.register(connection, login, invitation));
             HttpResponse.sendJson(exchange, 201, user);
         });
         router.addRoute("GET", "/users/me/referral-code", (exchange, match) -> {
@@ -41,12 +46,8 @@ public final class UserController {
     }
 
     private static UUID readInvitation(JsonNode body) {
-        if (body.isObject() && body.isEmpty()) {
-            return null;
-        }
-        if (!body.isObject() || body.size() != 1 || !body.has("referralCode")) {
-            throw HttpException.badRequest("INVALID_REQUEST_BODY", "Expected an object with optional referralCode");
-        }
+        if (body.isObject() && !body.has("referralCode")) return null;
+        if (!body.isObject() || body.size() != 2 || !body.has("login") || !body.has("referralCode")) throw HttpException.badRequest("INVALID_REQUEST_BODY", "Expected login and optional referralCode");
         String value = body.get("referralCode").textValue();
         if (value != null) {
             try {
