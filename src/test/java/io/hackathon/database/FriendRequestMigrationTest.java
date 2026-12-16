@@ -245,7 +245,7 @@ class FriendRequestMigrationTest {
 
     private long insertUser() throws SQLException {
         try (Statement statement = inspection.createStatement();
-             ResultSet result = statement.executeQuery("INSERT INTO users DEFAULT VALUES RETURNING id")) {
+             ResultSet result = statement.executeQuery("INSERT INTO users (login) VALUES ('migration-' || nextval(pg_get_serial_sequence('users','id'))) RETURNING id")) {
             assertTrue(result.next());
             return result.getLong("id");
         }

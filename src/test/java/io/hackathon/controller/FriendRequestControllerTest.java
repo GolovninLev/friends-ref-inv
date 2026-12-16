@@ -100,7 +100,7 @@ class FriendRequestControllerTest {
         // Внешние ключи заявок и дружбы требуют строк в таблице пользователей.
         try (Statement statement = inspection.createStatement()) {
             statement.execute(
-                "INSERT INTO users (id) OVERRIDING SYSTEM VALUE VALUES (1000), (2000), (3000)");
+                "INSERT INTO users (id, login) OVERRIDING SYSTEM VALUE VALUES (1000, 'test-1000'), (2000, 'test-2000'), (3000, 'test-3000')");
         }
 
         JdbcFriendshipRepository friendships = new JdbcFriendshipRepository();
