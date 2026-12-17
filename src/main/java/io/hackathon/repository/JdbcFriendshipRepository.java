@@ -27,11 +27,15 @@ public class JdbcFriendshipRepository implements FriendshipRepository {
         "INSERT INTO friendships (user_id_low, user_id_high) " +
             "VALUES (?, ?)";
 
-    private static final String SQL_FIND_FRIEND_IDS =
-        "SELECT user_id_high AS friend_id FROM friendships WHERE user_id_low = ? " +
-            "UNION " +
-            "SELECT user_id_low AS friend_id FROM friendships WHERE user_id_high = ? " +
-            "ORDER BY friend_id";
+    private static final String SQL_FIND_FRIENDS =
+        "SELECT u.id, u.login " +
+            "FROM friendships f " +
+            "JOIN users u ON u.id = CASE " +
+            "    WHEN f.user_id_low = ? THEN f.user_id_high " +
+            "    ELSE f.user_id_low " +
+            "END " +
+            "WHERE f.user_id_low = ? OR f.user_id_high = ? " +
+            "ORDER BY u.id";
 
     private static final String SQL_DELETE_BETWEEN =
         "DELETE FROM friendships " +
@@ -58,28 +62,19 @@ public class JdbcFriendshipRepository implements FriendshipRepository {
     }
 
     @Override
-    public List<Long> findFriendIds(Connection connection, Long userId) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(SQL_FIND_FRIEND_IDS)) {
+    public List<Friend> findFriends(Connection connection, Long userId) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_FIND_FRIENDS)) {
             statement.setLong(1, userId);
             statement.setLong(2, userId);
+            statement.setLong(3, userId);
             try (ResultSet resultSet = statement.executeQuery()) {
-                List<Long> result = new ArrayList<>();
-                while (resultSet.next()) {
-                    result.add(resultSet.getLong("friend_id"));
-                }
-                return result;
-            }
-        }
-    }
-
-    @Override
-    public List<Friend> findFriends(Connection connection, Long userId) throws SQLException {
-        String sql = "SELECT u.id, u.login FROM users u JOIN (SELECT user_id_high id FROM friendships WHERE user_id_low = ? UNION SELECT user_id_low id FROM friendships WHERE user_id_high = ?) f ON f.id = u.id ORDER BY u.id";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setLong(1, userId); statement.setLong(2, userId);
-            try (ResultSet rs = statement.executeQuery()) {
                 List<Friend> result = new ArrayList<>();
-                while (rs.next()) result.add(new Friend(rs.getLong("id"), rs.getString("login")));
+                while (resultSet.next()) {
+                    result.add(new Friend(
+                        resultSet.getLong("id"),
+                        resultSet.getString("login")
+                    ));
+                }
                 return result;
             }
         }

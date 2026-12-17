@@ -2,6 +2,7 @@ package io.hackathon.service;
 
 import io.hackathon.database.TransactionManager;
 import io.hackathon.repository.FriendshipRepository;
+import io.hackathon.repository.FriendshipRepository.Friend;
 import io.hackathon.service.exception.FriendshipException;
 import io.hackathon.service.port.UserLookup;
 
@@ -33,14 +34,7 @@ public class FriendshipService {
         this.userLookup = userLookup;
     }
 
-    public List<Long> getFriends(long currentUserId) {
-        return transactionManager.execute(connection -> {
-            requireCurrentUser(connection, currentUserId);
-            return friendshipRepository.findFriendIds(connection, currentUserId);
-        });
-    }
-
-    public List<FriendshipRepository.Friend> getFriendDetails(long currentUserId) {
+    public List<Friend> getFriends(long currentUserId) {
         return transactionManager.execute(connection -> {
             requireCurrentUser(connection, currentUserId);
             return friendshipRepository.findFriends(connection, currentUserId);

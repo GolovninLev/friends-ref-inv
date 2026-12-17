@@ -2,6 +2,7 @@ package io.hackathon.service;
 
 import io.hackathon.common.exception.DatabaseException;
 import io.hackathon.database.TransactionManager;
+import io.hackathon.repository.FriendshipRepository.Friend;
 import io.hackathon.repository.JdbcFriendshipRepository;
 import io.hackathon.service.exception.FriendshipException;
 import io.hackathon.service.exception.FriendshipException.Reason;
@@ -30,7 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * Параметры подключения: TEST_DB_URL, TEST_DB_USERNAME, TEST_DB_PASSWORD;
  * значения по умолчанию и DB_USERNAME / DB_PASSWORD соответствуют compose.yaml.
  *
- * <p>Пользователи заданы заглушкой UserLookup. Таблица friendships создаётся
+ * <p>Существование пользователей проверяется заглушкой UserLookup, а таблица
+ * users с логинами нужна запросу списка друзей. Обе таблицы создаются
  * в отдельной тестовой схеме без внешних ключей: контракт хранения модуля
  * пользователей здесь не проверяется. Каждый тест удаляет свою схему после
  * проверки. Пользователю БД нужны права CREATE SCHEMA.
@@ -42,6 +44,10 @@ class FriendshipServiceTest {
     private static final long FRIEND = 2000L;
     private static final long THIRD_USER = 3000L;
     private static final long UNKNOWN_USER = 9999L;
+
+    private static final Friend FRIEND_DETAILS = new Friend(FRIEND, "user2000");
+    private static final Friend THIRD_DETAILS = new Friend(THIRD_USER, "user3000");
+    private static final Friend CURRENT_DETAILS = new Friend(CURRENT_USER, "user1000");
 
     private final Set<Long> users = Set.of(CURRENT_USER, FRIEND, THIRD_USER);
     private final String schemaName = "friendships_test_" + UUID.randomUUID().toString().replace("-", "");
@@ -69,6 +75,18 @@ class FriendshipServiceTest {
         }
         inspectionConnection.setSchema(schemaName);
         try (Statement statement = inspectionConnection.createStatement()) {
+            statement.execute("""
+                CREATE TABLE users (
+                    id BIGINT PRIMARY KEY,
+                    login VARCHAR(100) NOT NULL
+                )
+                """);
+            statement.execute("""
+                INSERT INTO users (id, login) VALUES
+                    (1000, 'user1000'),
+                    (2000, 'user2000'),
+                    (3000, 'user3000')
+                """);
             statement.execute("""
                 CREATE TABLE friendships (
                     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -108,14 +126,14 @@ class FriendshipServiceTest {
     }
 
     @Test
-    @DisplayName("Дружба видна с обеих сторон ровно по одному разу")
+    @DisplayName("Дружба видна с обеих сторон ровно по одному разу, с логинами")
     void getFriendsBothSides() {
         seedFriendship(FRIEND, CURRENT_USER);
         seedFriendship(CURRENT_USER, THIRD_USER);
 
-        assertEquals(List.of(FRIEND, THIRD_USER), service.getFriends(CURRENT_USER));
-        assertEquals(List.of(CURRENT_USER), service.getFriends(FRIEND));
-        assertEquals(List.of(CURRENT_USER), service.getFriends(THIRD_USER));
+        assertEquals(List.of(FRIEND_DETAILS, THIRD_DETAILS), service.getFriends(CURRENT_USER));
+        assertEquals(List.of(CURRENT_DETAILS), service.getFriends(FRIEND));
+        assertEquals(List.of(CURRENT_DETAILS), service.getFriends(THIRD_USER));
     }
 
     @Test

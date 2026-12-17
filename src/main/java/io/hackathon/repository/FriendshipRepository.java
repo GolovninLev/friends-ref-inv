@@ -14,12 +14,15 @@ import java.util.List;
 public interface FriendshipRepository extends FriendshipGateway {
 
     /**
-     * ID всех друзей пользователя по обеим сторонам связи,
+     * Друг пользователя: ID и логин.
+     */
+    record Friend(long id, String login) {}
+
+    /**
+     * Друзья пользователя по обеим сторонам связи,
      * в порядке возрастания ID.
      */
-    List<Long> findFriendIds(Connection connection, Long userId) throws SQLException;
     List<Friend> findFriends(Connection connection, Long userId) throws SQLException;
-    record Friend(long id, String login) {}
 
     /**
      * Удаляет связь пары независимо от порядка аргументов.
