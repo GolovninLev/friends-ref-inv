@@ -150,9 +150,9 @@ class FriendRequestsIntegrationTest {
         assertEquals(invited.referralCode(), json(request("GET", "/users/me/referral-code", invited.id(), null), 200)
             .required("referralCode").textValue());
         JsonNode invitees = json(request("GET", "/users/me/invitees", inviter.id(), null), 200);
-        assertTrue(invitees.isArray());
-        assertEquals(1, invitees.size());
-        assertEquals(invited.id(), invitees.get(0).required("id").longValue());
+        assertTrue(invitees.required("invitees").isArray());
+        assertEquals(1, invitees.required("totalCount").asInt());
+        assertEquals(invited.id(), invitees.required("invitees").get(0).required("id").longValue());
     }
 
     @Test
