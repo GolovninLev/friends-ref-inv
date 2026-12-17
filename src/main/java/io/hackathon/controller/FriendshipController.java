@@ -27,7 +27,7 @@ public class FriendshipController {
 
     private void getFriends(HttpExchange exchange, RouteMatch routeMatch) throws IOException {
         long currentUserId = CurrentUserIdProvider.requireCurrentUserId(exchange);
-        var response = service.getFriendDetails(currentUserId).stream()
+        var response = service.getFriends(currentUserId).stream()
             .map(friend -> new FriendResponse(friend.id(), friend.login()))
             .toList();
         HttpResponse.sendOk(exchange, response);
