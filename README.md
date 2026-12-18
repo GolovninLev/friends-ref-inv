@@ -116,5 +116,5 @@ mvn test
 
 ## Postman
 
-Коллекция для ручной проверки API: [`docs/testing/Friends Referral Inv.postman_collection.json`](docs/testing/Friends%20Referral%20Inv.postman_collection.json). Импортируйте JSON-файл в Postman, запустите API и укажите переменную `baseUrl` (по умолчанию `http://localhost:8080`). В коллекции есть демонстрационные и негативные сценарии; запросы демонстрации потока выполнять по порядку.
+Коллекция для ручной проверки API: [`docs/testing/Friends Referral Inv.postman_collection.json`](docs/testing/Friends_Referral_Inv.postman_collection.json). Импортируйте JSON-файл в Postman, запустите API и укажите переменную `baseUrl` (по умолчанию `http://localhost:8080`). В коллекции есть демонстрационные и негативные сценарии; запросы демонстрации потока выполнять по порядку.
 
